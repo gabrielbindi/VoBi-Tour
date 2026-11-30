@@ -61,7 +61,8 @@ CREATE TABLE location (
     from_node_osm_id    bigint,
     to_node_osm_id      bigint,
     edge_fraction       double precision CHECK (edge_fraction BETWEEN 0 AND 1),
-    CHECK (num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 0 OR num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 4)
+    CHECK (num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 0 OR num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 4),
+    CHECK (parent_id <> id)
 );
 
 -- cargo
