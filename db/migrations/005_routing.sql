@@ -7,9 +7,11 @@ CREATE TABLE route (
                    CHECK (variant IN ('constrained', 'unconstrained')),
     is_active      boolean NOT NULL DEFAULT false,
     geom           geometry(LineString, 4326) NOT NULL,
-    length_m       numeric(10,1) NOT NULL CHECK (length_m >= 0),
-    duration_s     numeric(10,1) NOT NULL CHECK (duration_s >= 0),
-    calculated_at  timestamptz NOT NULL DEFAULT now()
+    length         numeric(10,1) NOT NULL CHECK (length_m >= 0),
+    duration       numeric(10,1) NOT NULL CHECK (duration_s >= 0),
+    calculated_at  timestamptz NOT NULL DEFAULT now(),
+    break          numeric(10,1) NOT NULL DEFAULT 0 CHECK (break => 0),
+    service        numeric(10,1) NOT NULL DEFAULT 0 CHECK (service => 0)
 );
 
 CREATE UNIQUE INDEX route_one_active_per_tour ON route (tour_id) WHERE is_active;
