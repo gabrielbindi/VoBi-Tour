@@ -31,10 +31,14 @@ CREATE TABLE stop_crew (
     arrived_at              timestamptz,
     finished_at             timestamptz,
 
-    CHECK (originally_assigned_to <> crew_id),
-    CHECK (finished_at >= arrived_at),
-    CHECK (finished_at IS NULL OR arrived_at IS NOT NULL),
-    CHECK (arrived_at IS NOT NULL OR originally_assigned_to IS NOT NULL)
+    CONSTRAINT chk_stop_crew_handover_other_person
+        CHECK (originally_assigned_to <> crew_id),
+    CONSTRAINT chk_stop_crew_finished_after_arrived
+        CHECK (finished_at >= arrived_at),
+    CONSTRAINT chk_stop_crew_finished_needs_arrived
+        CHECK (finished_at IS NULL OR arrived_at IS NOT NULL),
+    CONSTRAINT chk_stop_crew_times_or_handover
+        CHECK (arrived_at IS NOT NULL OR originally_assigned_to IS NOT NULL)
 );
 
 -- Problem
