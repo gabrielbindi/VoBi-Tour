@@ -43,7 +43,8 @@ CREATE TABLE break (
     start     timestamptz NOT NULL,
     ended_at  timestamptz,
 
-    CHECK (ended_at >= start)
+    CONSTRAINT chk_break_ended_after_start
+        CHECK (ended_at >= start)
 );
 
 -- Zone
