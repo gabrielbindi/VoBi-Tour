@@ -96,7 +96,7 @@ CREATE TABLE public.break (
     crew_id integer NOT NULL,
     start timestamp with time zone NOT NULL,
     ended_at timestamp with time zone,
-    CONSTRAINT break_check CHECK ((ended_at >= start))
+    CONSTRAINT chk_break_ended_after_start CHECK ((ended_at >= start))
 );
 
 
@@ -271,8 +271,8 @@ CREATE TABLE public.location (
     from_node_osm_id bigint,
     to_node_osm_id bigint,
     edge_fraction double precision,
-    CONSTRAINT location_check CHECK (((num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 0) OR (num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 4))),
-    CONSTRAINT location_check1 CHECK ((parent_id <> id)),
+    CONSTRAINT chk_location_osm_all_or_none CHECK (((num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 0) OR (num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 4))),
+    CONSTRAINT chk_location_parent_not_self CHECK ((parent_id <> id)),
     CONSTRAINT location_edge_fraction_check CHECK (((edge_fraction >= (0)::double precision) AND (edge_fraction <= (1)::double precision))),
     CONSTRAINT location_service_check CHECK ((service >= 0))
 );
@@ -334,7 +334,7 @@ CREATE TABLE public.problem (
     description text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     resolved_at timestamp with time zone,
-    CONSTRAINT problem_check CHECK ((resolved_at >= created_at))
+    CONSTRAINT chk_problem_resolved_after_created CHECK ((resolved_at >= created_at))
 );
 
 
@@ -402,7 +402,7 @@ CREATE TABLE public.route_warning (
     kind text NOT NULL,
     severity text NOT NULL,
     message text NOT NULL,
-    CONSTRAINT route_warning_check CHECK ((num_nulls(osm_way_id, from_node_osm_id, to_node_osm_id) = ANY (ARRAY[0, 3]))),
+    CONSTRAINT chk_route_warning_osm_all_or_none CHECK ((num_nulls(osm_way_id, from_node_osm_id, to_node_osm_id) = ANY (ARRAY[0, 3]))),
     CONSTRAINT route_warning_kind_check CHECK ((kind = ANY (ARRAY['underpass_no_height'::text, 'missing_value'::text, 'private_way'::text]))),
     CONSTRAINT route_warning_severity_check CHECK ((severity = ANY (ARRAY['info'::text, 'warning'::text, 'critical'::text])))
 );
@@ -465,10 +465,10 @@ CREATE TABLE public.stop_crew (
     originally_assigned_to integer,
     arrived_at timestamp with time zone,
     finished_at timestamp with time zone,
-    CONSTRAINT stop_crew_check CHECK ((originally_assigned_to <> crew_id)),
-    CONSTRAINT stop_crew_check1 CHECK ((finished_at >= arrived_at)),
-    CONSTRAINT stop_crew_check2 CHECK (((finished_at IS NULL) OR (arrived_at IS NOT NULL))),
-    CONSTRAINT stop_crew_check3 CHECK (((arrived_at IS NOT NULL) OR (originally_assigned_to IS NOT NULL)))
+    CONSTRAINT chk_stop_crew_finished_after_arrived CHECK ((finished_at >= arrived_at)),
+    CONSTRAINT chk_stop_crew_finished_needs_arrived CHECK (((finished_at IS NULL) OR (arrived_at IS NOT NULL))),
+    CONSTRAINT chk_stop_crew_handover_other_person CHECK ((originally_assigned_to <> crew_id)),
+    CONSTRAINT chk_stop_crew_times_or_handover CHECK (((arrived_at IS NOT NULL) OR (originally_assigned_to IS NOT NULL)))
 );
 
 
@@ -592,8 +592,8 @@ CREATE TABLE public.tour_crew (
     co_driver_id integer,
     started_at timestamp with time zone,
     finished_at timestamp with time zone,
-    CONSTRAINT tour_crew_check CHECK ((co_driver_id <> crew_id)),
-    CONSTRAINT tour_crew_check1 CHECK ((finished_at >= started_at))
+    CONSTRAINT chk_tour_crew_co_driver_not_driver CHECK ((co_driver_id <> crew_id)),
+    CONSTRAINT chk_tour_crew_finished_after_start CHECK ((finished_at >= started_at))
 );
 
 
