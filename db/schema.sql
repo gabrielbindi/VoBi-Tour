@@ -67,6 +67,7 @@ CREATE TABLE public.account (
     password_hash text NOT NULL,
     role text NOT NULL,
     crew_id integer,
+    creadet_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT account_role_check CHECK ((role = ANY (ARRAY['driver'::text, 'dispatcher'::text, 'admin'::text])))
 );
 
@@ -263,12 +264,17 @@ CREATE TABLE public.location (
     house_number text,
     zip text NOT NULL,
     city text NOT NULL,
+    label text NOT NULL,
+    parent_id integer,
+    service integer,
     way_osm_id bigint,
     from_node_osm_id bigint,
     to_node_osm_id bigint,
     edge_fraction double precision,
     CONSTRAINT location_check CHECK (((num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 0) OR (num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 4))),
-    CONSTRAINT location_edge_fraction_check CHECK (((edge_fraction >= (0)::double precision) AND (edge_fraction <= (1)::double precision)))
+    CONSTRAINT location_check1 CHECK ((parent_id <> id)),
+    CONSTRAINT location_edge_fraction_check CHECK (((edge_fraction >= (0)::double precision) AND (edge_fraction <= (1)::double precision))),
+    CONSTRAINT location_service_check CHECK ((service >= 0))
 );
 
 
@@ -356,11 +362,15 @@ CREATE TABLE public.route (
     variant text NOT NULL,
     is_active boolean DEFAULT false NOT NULL,
     geom public.geometry(LineString,4326) NOT NULL,
-    length_m numeric(10,1) NOT NULL,
-    duration_s numeric(10,1) NOT NULL,
+    length numeric(10,1) NOT NULL,
+    duration numeric(10,1) NOT NULL,
     calculated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT route_duration_s_check CHECK ((duration_s >= (0)::numeric)),
-    CONSTRAINT route_length_m_check CHECK ((length_m >= (0)::numeric)),
+    break numeric(10,1) DEFAULT 0 NOT NULL,
+    service numeric(10,1) DEFAULT 0 NOT NULL,
+    CONSTRAINT route_break_check CHECK ((break >= (0)::numeric)),
+    CONSTRAINT route_duration_check CHECK ((duration >= (0)::numeric)),
+    CONSTRAINT route_length_check CHECK ((length >= (0)::numeric)),
+    CONSTRAINT route_service_check CHECK ((service >= (0)::numeric)),
     CONSTRAINT route_variant_check CHECK ((variant = ANY (ARRAY['constrained'::text, 'unconstrained'::text])))
 );
 
@@ -1008,6 +1018,13 @@ CREATE INDEX idx_location_osm_section ON public.location USING btree (way_osm_id
 
 
 --
+-- Name: idx_location_parent_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_location_parent_id ON public.location USING btree (parent_id);
+
+
+--
 -- Name: idx_photo_crew_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1229,6 +1246,14 @@ ALTER TABLE ONLY public.change_log
 
 ALTER TABLE ONLY public.delivery_note
     ADD CONSTRAINT delivery_note_stop_id_fkey FOREIGN KEY (stop_id) REFERENCES public.stop(id);
+
+
+--
+-- Name: location location_parent_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.location
+    ADD CONSTRAINT location_parent_id_fkey FOREIGN KEY (parent_id) REFERENCES public.location(id);
 
 
 --
