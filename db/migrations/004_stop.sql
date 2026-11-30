@@ -50,7 +50,8 @@ CREATE TABLE problem (
     created_at   timestamptz NOT NULL DEFAULT now(),
     resolved_at  timestamptz,
 
-    CHECK (resolved_at >= created_at),
+    CONSTRAINT chk_problem_resolved_after_created
+        CHECK (resolved_at >= created_at),
     UNIQUE (id, stop_id)
 );
 
