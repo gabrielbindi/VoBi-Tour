@@ -21,8 +21,10 @@ CREATE TABLE tour_crew (
     finished_at   timestamptz,
 
     UNIQUE (tour_id, crew_id),
-    CHECK (co_driver_id <> crew_id),
-    CHECK (finished_at >= started_at)
+    CONSTRAINT chk_tour_crew_co_driver_not_driver 
+        CHECK (co_driver_id <> crew_id),
+    CONSTRAINT chk_tour_crew_finished_after_start
+        CHECK (finished_at >= started_at)
 );
 
 -- Tour-Vehicle
