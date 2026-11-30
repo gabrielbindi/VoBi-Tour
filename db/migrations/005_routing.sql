@@ -29,7 +29,8 @@ CREATE TABLE route_warning (
                       CHECK (severity IN ('info', 'warning', 'critical')),
     message           text NOT NULL,
 
-    CHECK (num_nulls(osm_way_id, from_node_osm_id, to_node_osm_id) IN (0, 3))
+    CONSTRAINT chk_route_warning_osm_all_or_none
+        CHECK (num_nulls(osm_way_id, from_node_osm_id, to_node_osm_id) IN (0, 3))
 );
 
 -- Street-Attribute
