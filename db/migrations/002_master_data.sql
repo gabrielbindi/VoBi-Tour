@@ -52,6 +52,10 @@ CREATE TABLE location (
     house_number  text,
     zip           text NOT NULL,
     city          text NOT NULL,
+    -- Delivery Point of a main address
+    label         text NOT NULL,
+    parent_id     integer REFERENCES location (id),
+    service       integer CHECK (service >= 0),
     -- Snapping to OSM nodes
     way_osm_id          bigint,
     from_node_osm_id    bigint,
