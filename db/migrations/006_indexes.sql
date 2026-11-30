@@ -9,6 +9,7 @@ CREATE INDEX idx_route_geom        ON route    USING gist (geom);
 -- 002 Stammdaten
 CREATE INDEX idx_cargo_client_id          ON cargo (client_id);
 CREATE INDEX idx_cargo_location_id        ON cargo (location_id);
+CREATE INDEX idx_location_parent_id       ON location (parent_id);
 
 -- 003 Tour
 CREATE INDEX idx_tour_crew_crew_id        ON tour_crew (crew_id);
