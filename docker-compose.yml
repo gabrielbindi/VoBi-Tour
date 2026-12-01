@@ -23,5 +23,14 @@ services:
       timeout: 3s
       retries: 10
 
+  osm-tools:
+    build: ./db/osm
+    profiles: ["tools"]
+    user: "${UID:-1000}:${GID:-1000}"
+    env_file: .env
+    volumes:
+      - ./db/osm:/osm
+    working_dir: /osm
+
 volumes:
   pgdata:
