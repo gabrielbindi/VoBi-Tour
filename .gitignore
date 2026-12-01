@@ -3,3 +3,5 @@ VoBi-Tour/node_modules/*
 pgdata/
 *.osm.pbf
 *.osm
+db/osm/data/
+*.geojson
