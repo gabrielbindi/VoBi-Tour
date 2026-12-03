@@ -1,25 +1,27 @@
 #!/bin/bash
-
 set -e
 
 docker compose run --rm osm-tools bash -c '
+set -e
 mkdir -p data
 
-if [ -f "data/austria-lastest.osm.pbf" ]; then
-        echo "File already in directory"
-    else
-        echo "Austria-map getting installed"
-        curl -L --fail -o data/austria-lastest.som.pbf \
+AUSTRIA="data/austria-latest.osm.pbf"
+
+if [ -f "$AUSTRIA" ]; then
+    echo "File already in directory"
+else
+    echo "Austria-map getting downloaded"
+    curl -L --fail -o "$AUSTRIA" \
         https://download.geofabrik.de/europe/austria-latest.osm.pbf
-    fi
-done
+fi
 
 osmium extract \
-  --bbox 15.31666,15.31666,15.45141,47.13223 \
-  --strategy complete_ways \
-  -o data/gösting.osm.pbf \
-  data/austria-latest.osm.pbf
+    --bbox 15.31666,47.08,15.45141,47.13223 \
+    --strategy complete_ways \
+    --overwrite \
+    -o data/goesting.osm.pbf \
+    "$AUSTRIA"
 
-osmium cat -o data/gösting.osm data/gösting.osm.pbf
+osmium cat --overwrite -o data/goesting.osm data/goesting.osm.pbf
 '
 
