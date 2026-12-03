@@ -22,6 +22,7 @@ osmium extract \
     -o data/goesting.osm.pbf \
     "$AUSTRIA"
 
+echo "Converting to XML"
 osmium cat --overwrite -o data/goesting.osm data/goesting.osm.pbf
 '
 
