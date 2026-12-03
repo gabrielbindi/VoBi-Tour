@@ -17,3 +17,4 @@ osmium extract \
 
 osmium cat -o data/gösting.osm data/gösting.osm.pbf
 '
+
