@@ -306,6 +306,35 @@ def clear_stop(conn):
     conn.execute(sql)
 
 @connect_db
+def fill_stop(conn):
+    """Insert a start stop, random customer stops and an end stop for each tour."""
+    clear_stop()
+
+    depot_id = conn.execute("SELECT id FROM location WHERE is_depot").fetchone()["id"]
+
+    TOUR_COUNT = [20, 100, 400]
+    tour_id = 1
+
+    for tour in TOUR_COUNT:
+        conn.execute(
+            "INSERT INTO stop (tour_id, location_id, special_type) VALUES (%s, %s, 'start')",
+            (tour_id, depot_id),
+        )
+
+        for i in range(tour):
+            location_id = fake.random_int(min=depot_id + 1, max=5000)
+            conn.execute(
+                "INSERT INTO stop (tour_id, location_id) VALUES (%s, %s)",
+                (tour_id, location_id),
+            )
+
+        conn.execute(
+            "INSERT INTO stop (tour_id, location_id, special_type) VALUES (%s, %s, 'end')",
+            (tour_id, depot_id),
+        )
+        tour_id += 1
+
+@connect_db
 def select_clients(conn):
     """Select all clients from the DB."""
     sql = "SELECT * FROM client LIMIT 10"
@@ -355,3 +384,6 @@ if __name__ == "__main__":
 
     print("Tour vehicle assignments have been generated and inserted into the database.")
     fill_tour_vehicle()
+
+    print("Stops have been generated and inserted into the database.")
+    fill_stop()
