@@ -212,12 +212,54 @@ def test_seed_driver_of_tour(conn):
         output.append(row[0])
     print(" Output: ", output)
 
-    # the join does not promise an order, so sort both lists before comparing
     expected.sort()
     output.sort()
 
     if len(output) == 0:
-        return False   # a tour without a driver is an error
+        return False
+    return output == expected
+
+def test_seed_client_of_stop(conn):
+    cur = conn.cursor()
+
+    # way 1: simple queries, no join
+    cur.execute("SELECT cargo_type FROM tour WHERE id = 1;")
+    cargo_type = cur.fetchone()[0]
+
+    cur.execute("SELECT id, location_id FROM stop WHERE tour_id = 1 AND special_type IS NULL;")
+    stops = cur.fetchall()
+
+    expected = []
+    for stop in stops:
+        stop_id = stop[0]
+        location_id = stop[1]
+
+        cur.execute("SELECT client_id FROM cargo WHERE location_id = %s AND typ = %s;",
+                    (location_id, cargo_type))
+        cargo_rows = cur.fetchall()
+
+        for cargo_row in cargo_rows:
+            cur.execute("SELECT name FROM client WHERE id = %s;", (cargo_row[0],))
+            client_name = cur.fetchone()[0]
+            expected.append((stop_id, client_name))
+
+    # way 2: the join
+    cur.execute("""
+                SELECT s.id, cl.name
+                FROM stop s
+                JOIN tour t     ON t.id = s.tour_id
+                JOIN cargo ca   ON ca.location_id = s.location_id AND ca.typ = t.cargo_type
+                JOIN client cl  ON cl.id = ca.client_id
+                WHERE s.tour_id = 1 AND s.special_type IS NULL;
+                """)
+    output = cur.fetchall()
+    print(" Rows: ", len(output), "of", len(stops), "stops")
+
+    expected.sort()
+    output.sort()
+
+    if len(output) != len(stops):
+        return False
     return output == expected
 
 accepted = 0
@@ -242,7 +284,8 @@ accepted += check_validation(conn, "Negative volume denied", test_negative_volum
 
 #joins
 accepted += check_validation(conn, "Driver of a tour (JOIN)", test_seed_driver_of_tour(conn))
+accepted += check_validation(conn, "Client of a stop (JOIN, seed)", test_seed_client_of_stop(conn))
 
 
-print(f"\n{accepted} / 11 Tests accepted")
+print(f"\n{accepted} / 12 Tests accepted")
 conn.close()
