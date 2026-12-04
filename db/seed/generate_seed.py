@@ -183,6 +183,17 @@ def insert_location(conn):
             conn.execute(sql, (point, pair[0][0], pair[0][1], pair[0][2], pair[0][3], label))
 
 @connect_db
+def set_depot(conn):
+    """Mark the first location as the depot (only if there is none yet)."""
+    sql = """
+    UPDATE location
+    SET is_depot = true, label = 'Depot'
+    WHERE id = (SELECT min(id) FROM location)
+      AND NOT EXISTS (SELECT 1 FROM location WHERE is_depot)
+    """
+    conn.execute(sql)
+
+@connect_db
 def select_clients(conn):
     """Select all clients from the DB."""
     sql = "SELECT * FROM client LIMIT 10"
@@ -227,4 +238,5 @@ if __name__ == "__main__":
         print(i)
 
     print("Addresses have been loaded from the GeoJSON file.")
+    clear_location()
     insert_location()
