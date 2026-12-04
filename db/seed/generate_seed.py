@@ -7,6 +7,7 @@ from psycopg.rows import dict_row
 load_dotenv()
 
 def connect():
+    """Open a connection to the DB container (port is published on localhost)."""
     conn = psycopg.connect(
         host=os.getenv("POSTGRES_HOST"),
         dbname=os.getenv("POSTGRES_DB"),
