@@ -176,6 +176,49 @@ def test_negative_volume(conn):
     except errors.CheckViolation:
         return True
 
+"""
+Testing joins (who drives a tour, who is the client of a stop)
+"""
+
+def test_seed_driver_of_tour(conn):
+    cur = conn.cursor()
+
+    # way 1: simple queries, no join. All crew members of tour 1.
+    cur.execute("SELECT crew_id FROM tour_crew WHERE tour_id = 1;")
+    rows = cur.fetchall()
+
+    crew_ids = []
+    for row in rows:
+        crew_ids.append(row[0])
+
+    expected = []
+    for crew_id in crew_ids:
+        cur.execute("SELECT last_name FROM crew_member WHERE id = %s;", (crew_id,))
+        row = cur.fetchone()
+        expected.append(row[0])
+
+    # way 2: the join
+    cur.execute("""
+                SELECT c.last_name
+                FROM tour t
+                JOIN tour_crew tc ON tc.tour_id = t.id
+                JOIN crew_member c ON c.id = tc.crew_id
+                WHERE t.id = 1;
+                """)
+    rows = cur.fetchall()
+
+    output = []
+    for row in rows:
+        output.append(row[0])
+    print(" Output: ", output)
+
+    # the join does not promise an order, so sort both lists before comparing
+    expected.sort()
+    output.sort()
+
+    if len(output) == 0:
+        return False   # a tour without a driver is an error
+    return output == expected
 
 accepted = 0
 
@@ -197,6 +240,9 @@ accepted += check_validation(conn, "SELECT location ids ", test_select_ids(conn)
 #cargo_volume
 accepted += check_validation(conn, "Negative volume denied", test_negative_volume(conn))
 
+#joins
+accepted += check_validation(conn, "Driver of a tour (JOIN)", test_seed_driver_of_tour(conn))
 
-print(f"\n{accepted} / 10 Tests accepted")
+
+print(f"\n{accepted} / 11 Tests accepted")
 conn.close()
