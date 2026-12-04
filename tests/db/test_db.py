@@ -1,9 +1,22 @@
 import psycopg
+import os
 from psycopg import errors
+from dotenv import load_dotenv
 
-DB_URL = "postgresql://vobitour:change-me@localhost:5432/vobitour"
+load_dotenv()
 
-conn = psycopg.connect(DB_URL)
+def connect():
+    """Open a connection to the DB container (port is published on localhost)."""
+    conn = psycopg.connect(
+        host=os.getenv("POSTGRES_HOST"),
+        dbname=os.getenv("POSTGRES_DB"),
+        user=os.getenv("POSTGRES_USER"),
+        password=os.getenv("POSTGRES_PASSWORD"),
+        port=os.getenv("POSTGRES_PORT"),
+    )
+    return conn
+
+conn = connect()
 
 def check_validation(conn, name, output):
     conn.rollback()
