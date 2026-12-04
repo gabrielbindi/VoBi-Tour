@@ -116,6 +116,12 @@ def fill_client(conn):
 
         conn.execute(sql, (name, phone))
 
+@connect_db
+def clear_location(conn):
+    """Delete all locations from the DB."""
+    sql = "TRUNCATE TABLE location RESTART IDENTITY CASCADE"
+    conn.execute(sql)
+
 def load_addresses():
     """Load addresses from a GeoJSON file."""
     with open(ADDRESSES, "r", encoding="utf-8") as f:
