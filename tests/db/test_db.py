@@ -36,9 +36,14 @@ def test_positive_height(conn):
 def test_select_height(conn):
     cur = conn.cursor()
 
-    cur.execute("SELECT id, plate, height FROM vehicle WHERE height > 3;")
+    cur.execute("INSERT INTO vehicle(plate, height, width, weight) VALUES ('TEST-LOW', 2.5, 2.5, 7.5);")
+    cur.execute("INSERT INTO vehicle(plate, height, width, weight) VALUES ('TEST-HIGH', 3.8, 2.5, 7.5);")
+
+    cur.execute("SELECT plate FROM vehicle WHERE height > 3 AND plate LIKE 'TEST-%';")
     output = cur.fetchall()
     print(" Output: ", output)
+
+    return output == [("TEST-HIGH",)]
 
 
 """
@@ -76,8 +81,11 @@ def test_not_ids_complete(conn):
     cur = conn.cursor()
     try:
         cur.execute("""
-                    INSERT INTO location(way_osm_id, from_node_osm_id, to_node_osm_id)
-                    VALUES ('12345', '34567', '1230098952');
+                    INSERT INTO location(geom, street, zip, city, label,
+                                         way_osm_id, from_node_osm_id, to_node_osm_id)
+                    VALUES (ST_SetSRID(ST_MakePoint(15.4395, 47.0707), 4326),
+                            'Herrengasse', '8010', 'Graz', 'TEST-LOCATION',
+                            12345, 34567, 1230098952);
                     """)
         return False
     except errors.CheckViolation:
@@ -88,8 +96,11 @@ def test_ids_complete(conn):
     cur = conn.cursor()
     try:
         cur.execute("""
-                    INSERT INTO location(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction)
-                    VALUES ('12345', '34567', '1230098952', '0.5');
+                    INSERT INTO location(geom, street, zip, city, label,
+                                         way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction)
+                    VALUES (ST_SetSRID(ST_MakePoint(15.4395, 47.0707), 4326),
+                            'Herrengasse', '8010', 'Graz', 'TEST-LOCATION',
+                            12345, 34567, 1230098952, 0.5);
                     """)
         return True
     except errors.CheckViolation:
@@ -99,13 +110,23 @@ def test_select_ids(conn):
     cur = conn.cursor()
 
     cur.execute("""
+                INSERT INTO location(geom, street, zip, city, label,
+                                     way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction)
+                VALUES (ST_SetSRID(ST_MakePoint(15.4395, 47.0707), 4326),
+                        'Herrengasse', '8010', 'Graz', 'TEST-LOCATION',
+                        12345, 34567, 1230098952, 0.5);
+                """)
+
+    cur.execute("""
                 SELECT way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction
                 FROM location
-                LIMIT 10;
+                WHERE label = 'TEST-LOCATION';
                 """)
+
     output = cur.fetchall()
     print(" Output: ", output)
 
+    return output == [(12345, 34567, 1230098952, 0.5)]
 
 """
 Testing cargo volume
@@ -115,7 +136,10 @@ def test_negative_volume(conn):
     cur = conn.cursor()
 
     try:
-        cur.execute("INSERT INTO cargo(volume) VALUES('-10');")
+        cur.execute("""
+                    INSERT INTO cargo(client_id, location_id, typ, volume)
+                    VALUES (%s, %s, 'paper', -10);
+                    """)
         return False
     except errors.CheckViolation:
         return True
