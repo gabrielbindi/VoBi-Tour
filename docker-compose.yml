@@ -23,5 +23,24 @@ services:
       timeout: 3s
       retries: 10
 
+  osm-tools:
+    build: ./db/osm
+    profiles: ["tools"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file: .env
+    volumes:
+      - ./db/osm:/osm
+      - /etc/passwd:/etc/passwd:ro
+    working_dir: /osm
+
 volumes:
   pgdata:
