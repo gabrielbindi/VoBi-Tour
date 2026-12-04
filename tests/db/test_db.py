@@ -117,7 +117,7 @@ def test_negative_volume(conn):
     try:
         cur.execute("INSERT INTO cargo(volume) VALUES('-10');")
         return False
-    except error.CheckViolation:
+    except errors.CheckViolation:
         return True
 
 
@@ -134,7 +134,7 @@ accepted += check_validation(conn, "Positive width accepted", test_positive_widt
 accepted += check_validation(conn, "SELECT vehicle width ", test_select_width(conn))
 
 #location_ids
-accepted += check_validation(conn, "Uncomplete IDs! -- rejected", test_not_ids_complete(conn))
+accepted += check_validation(conn, "Incomplete IDs! -- rejected", test_not_ids_complete(conn))
 accepted += check_validation(conn, "Complete IDs! -- accepted", test_ids_complete(conn))
 accepted += check_validation(conn, "SELECT location ids ", test_select_ids(conn))
 
