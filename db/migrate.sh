@@ -14,7 +14,7 @@ psql() {
     docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 "$@"
 }
 
-# Crate Table wich contains the version of the data are alreyady in the database
+# Create Table which contains the version of the data are already in the database
 psql -c "CREATE TABLE IF NOT EXISTS schema_migrations (
     version text PRIMARY KEY,
     applied_at timestamp NOT NULL DEFAULT now()
