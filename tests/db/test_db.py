@@ -262,6 +262,43 @@ def test_seed_client_of_stop(conn):
         return False
     return output == expected
 
+def test_seed_tour_structure(conn):
+    cur = conn.cursor()
+
+    expected_counts = {1: 20, 2: 100, 3: 400}
+
+    cur.execute("SELECT id FROM location WHERE is_depot;")
+    depot_rows = cur.fetchall()
+    if len(depot_rows) != 1:
+        print(" Depots:", len(depot_rows))
+        return False
+    depot_id = depot_rows[0][0]
+
+    for tour_id in expected_counts:
+        cur.execute("SELECT count(*) FROM stop WHERE tour_id = %s AND special_type IS NULL;",
+                    (tour_id,))
+        customer_stops = cur.fetchone()[0]
+
+        cur.execute("SELECT location_id FROM stop WHERE tour_id = %s AND special_type = 'start';",
+                    (tour_id,))
+        starts = cur.fetchall()
+
+        cur.execute("SELECT location_id FROM stop WHERE tour_id = %s AND special_type = 'end';",
+                    (tour_id,))
+        ends = cur.fetchall()
+
+        print(" Tour", tour_id, ":", customer_stops, "customer stops,",
+              len(starts), "start,", len(ends), "end")
+
+        if customer_stops != expected_counts[tour_id]:
+            return False
+        if len(starts) != 1 or starts[0][0] != depot_id:
+            return False
+        if len(ends) != 1 or ends[0][0] != depot_id:
+            return False
+
+    return True
+
 accepted = 0
 
 #vehicle_height
@@ -285,7 +322,8 @@ accepted += check_validation(conn, "Negative volume denied", test_negative_volum
 #joins
 accepted += check_validation(conn, "Driver of a tour (JOIN)", test_seed_driver_of_tour(conn))
 accepted += check_validation(conn, "Client of a stop (JOIN, seed)", test_seed_client_of_stop(conn))
+accepted += check_validation(conn, "Seed tours: stops, start and end at depot", test_seed_tour_structure(conn))
 
 
-print(f"\n{accepted} / 12 Tests accepted")
+print(f"\n{accepted} / 13 Tests accepted")
 conn.close()
