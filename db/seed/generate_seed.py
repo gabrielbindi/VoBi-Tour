@@ -227,21 +227,29 @@ def clear_cargo(conn):
 
 @connect_db
 def fill_cargo(conn):
-    """Generate a random cargo and insert it into the DB."""
+    """One cargo per customer stop location, with the cargo type of the tour."""
     clear_cargo()
 
-    for i in range(10):
+    # all (location, cargo type) pairs that the tours need
+    # ORDER BY: same order on every run, so Faker gives the same values every time
+    sql_pairs = """
+    SELECT DISTINCT s.location_id, t.cargo_type
+    FROM stop s
+    JOIN tour t ON t.id = s.tour_id
+    WHERE s.special_type IS NULL
+    ORDER BY s.location_id, t.cargo_type
+    """
+    pairs = conn.execute(sql_pairs).fetchall()
+
+    for pair in pairs:
         client_id = fake.random_int(min=1, max=100)
-        location_id = fake.random_int(min=1, max=400)
-        typ = fake.random_element(elements=('paper', 'residual_waste', 'packaging', 'parcel', 'passenger'))
         volume = fake.random_int(min=1, max=420)
 
         sql = """
         INSERT INTO cargo (client_id, location_id, typ, volume)
         VALUES (%s, %s, %s, %s)
         """
-
-        conn.execute(sql, (client_id, location_id, typ, volume))
+        conn.execute(sql, (client_id, pair["location_id"], pair["cargo_type"], volume))
 
 @connect_db
 def clear_tour_crew(conn):
@@ -376,9 +384,6 @@ if __name__ == "__main__":
     print("Tours have been generated and inserted into the database.")
     fill_tour()
 
-    print("Cargo has been generated and inserted into the database.")
-    fill_cargo()
-
     print("Tour crew assignments have been generated and inserted into the database.")
     fill_tour_crew()
 
@@ -387,3 +392,6 @@ if __name__ == "__main__":
 
     print("Stops have been generated and inserted into the database.")
     fill_stop()
+
+    print("Cargo has been generated and inserted into the database.")
+    fill_cargo()
