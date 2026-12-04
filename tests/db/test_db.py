@@ -1,7 +1,8 @@
 import psycopg
 from psycopg import errors
 
-DB_URL = "postgresql://vobi:vobi@localhost:5433/vobi_test"
+DB_URL = "postgresql://vobitour:change-me@localhost:5432/vobitour"
+
 conn = psycopg.connect(DB_URL)
 
 def check_validation(conn, name, output):
