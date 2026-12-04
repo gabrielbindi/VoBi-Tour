@@ -41,6 +41,11 @@ def test_select_height(conn):
     output = cur.fetchall()
     print(" Output: ", output)
 
+    for row in output:
+        if row[2] <= 3:
+            return False
+    return True
+
 
 """
 Testing vehicle_width
@@ -68,6 +73,13 @@ def test_select_width(conn):
     cur.execute("SELECT id, plate, width FROM vehicle WHERE width > 0 LIMIT 10;")
     output = cur.fetchall()
     print(" Output: ", output)
+
+    for row in output:
+        if row[2] <= 0:
+            return False
+    return True
+
+
 
 """
 Testing location_ids
