@@ -170,6 +170,7 @@ def polygon_to_point(conn, geometry):
 @connect_db
 def insert_location(conn):
     """Insert addresses into the DB."""
+    clear_location()
     addresses = load_addresses()
     for pair in addresses.items():
         label = pair[1]["properties"].get("name") or f"{pair[0][0]} {pair[0][1]}"
@@ -199,6 +200,24 @@ def clear_tour(conn):
     """Delete all tours from the DB."""
     sql = "TRUNCATE TABLE tour RESTART IDENTITY CASCADE"
     conn.execute(sql)
+
+@connect_db
+def fill_tour(conn):
+    """Generate a random tour and insert it into the DB."""
+    clear_tour()
+
+    for i in range(10):
+        name = f"Tour {i + 1}"
+        date = fake.date_time_this_year()
+        status = fake.random_element(elements=("planned", "active", "done"))
+        cargo_type = fake.random_element(elements=('paper', 'residual_waste', 'packaging', 'parcel', 'passenger'))
+
+        sql = """
+        INSERT INTO tour (name, date, status, cargo_type)
+        VALUES (%s, %s, %s, %s)
+        """
+
+        conn.execute(sql, (name, date, status, cargo_type))
 
 @connect_db
 def select_clients(conn):
@@ -245,5 +264,7 @@ if __name__ == "__main__":
         print(i)
 
     print("Addresses have been loaded from the GeoJSON file.")
-    clear_location()
     insert_location()
+
+    print("Tours have been generated and inserted into the database.")
+    fill_tour()
