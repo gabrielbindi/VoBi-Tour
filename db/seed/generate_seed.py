@@ -139,22 +139,37 @@ def load_addresses():
 
     return addresses
 
-def check_location_exists(conn, address, house_number, postal_code, city):
+@connect_db
+def check_location_exists(conn, street, house_number, zip, city):
     """Check if a location already exists in the DB."""
     sql = """
     SELECT 1 FROM location
-    WHERE address = %s AND house_number = %s AND postal_code = %s AND city = %s
+    WHERE street = %s AND house_number = %s AND zip = %s AND city = %s
     """
-    cur = conn.execute(sql, (address, house_number, postal_code, city))
-    return cur.fetchone() is not None
+    cur = conn.execute(sql, (street, house_number, zip, city))
+    if cur.fetchone() is None:
+        return True
+    else:
+        return False
 
-def insert_location():
+@connect_db
+def insert_location(conn):
     """Insert addresses into the DB."""
     addresses = load_addresses()
-    print(addresses[("Weinzödl", "40", "8046", "Graz")])
     for properties in addresses.values():
-        print(properties["properties"])
-        print(f"City; {properties["properties"].get("addr:city", "UNKNOWN")}")
+        street = properties["properties"].get("addr:street", "UNKNOWN")
+        house_number = properties["properties"].get("addr:housenumber", "UNKNOWN")
+        zip = properties["properties"].get("addr:postcode", "UNKNOWN")
+        city = properties["properties"].get("addr:city", "UNKNOWN")
+
+        print("TRUE", check_location_exists(street, house_number, zip, city))
+        if check_location_exists(street, house_number, zip, city):
+            print("LOCATION EXISTS")
+            sql = """
+            INSERT INTO location (street, house_number, zip, city)
+            VALUES (%s, %s, %s, %s)
+            """
+            conn.execute(sql, (street, house_number, zip, city))
 
 @connect_db
 def select_clients(conn):
