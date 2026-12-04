@@ -244,6 +244,12 @@ def fill_cargo(conn):
         conn.execute(sql, (client_id, location_id, typ, volume))
 
 @connect_db
+def clear_tour_crew(conn):
+    """Delete all tour_crew from the DB."""
+    sql = "TRUNCATE TABLE tour_crew RESTART IDENTITY CASCADE"
+    conn.execute(sql)
+
+@connect_db
 def select_clients(conn):
     """Select all clients from the DB."""
     sql = "SELECT * FROM client LIMIT 10"
