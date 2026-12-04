@@ -36,13 +36,39 @@ def connect_db(func):
     return wrapper
 
 @connect_db
-def version(conn):
-    sql = "SELECT version() AS version"
+def clear_crew_members(conn):
+    """Delete all crew members from the DB."""
+    sql = "TRUNCATE TABLE crew_member RESTART IDENTITY CASCADE"
+    conn.execute(sql)
 
+@connect_db
+def crew_member(conn):
+    """Generate a random crew member and insert it into the DB."""
+    clear_crew_members()
+
+    for i in range(10):
+        name = fake.first_name()
+        last_name = fake.last_name()
+        phone = fake.phone_number()
+        service_number = fake.random_number(digits=6, fix_len=True)
+
+        sql = """
+        INSERT INTO crew_member (name, last_name, phone, service_number)
+        VALUES (%s, %s, %s, %s)
+        """
+
+        cur = conn.execute(sql, (name, last_name, phone, service_number))
+
+@connect_db
+def select_crew_members(conn):
+    """Select all crew member from the DB."""
+    sql = "SELECT * FROM crew_member"
     cur = conn.execute(sql)
-    return cur.fetchone()
+    return cur.fetchall()
 
 if __name__ == "__main__":
-    print(version())
+    crew_member()
+    for i in select_crew_members():
+        print(i)
 
 
