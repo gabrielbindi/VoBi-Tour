@@ -54,12 +54,18 @@ def fill_crew_members_and_account(conn):
         phone = fake.phone_number()
         service_number = fake.random_number(digits=6, fix_len=True)
 
-        sql = """
+        sql_crew = """
         INSERT INTO crew_member (name, last_name, phone, service_number)
         VALUES (%s, %s, %s, %s)
         """
 
-        cur = conn.execute(sql, (name, last_name, phone, service_number))
+        sql_account = """
+        INSERT INTO account (crew_id, username, password_hash, role, created_at)
+        VALUES (%s, %s, %s, %s, NOW())
+        """
+
+        conn.execute(sql_crew, (name, last_name, phone, service_number))
+        conn.execute(sql_account, (i + 1, f"{name.lower()}.{last_name.lower()}", "hashed_password", "driver"))
 
 @connect_db
 def select_crew_members(conn):
@@ -68,9 +74,18 @@ def select_crew_members(conn):
     cur = conn.execute(sql)
     return cur.fetchall()
 
+@connect_db
+def select_accounts(conn):
+    """Select all accounts from the DB."""
+    sql = "SELECT * FROM account"
+    cur = conn.execute(sql)
+    return cur.fetchall()
+
 if __name__ == "__main__":
     fill_crew_members_and_account()
+    print("Crew members and accounts have been generated and inserted into the database.")
     for i in select_crew_members():
         print(i)
-
+    for i in select_accounts():
+        print(i)
 
