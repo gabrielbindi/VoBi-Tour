@@ -92,6 +92,35 @@ def fill_vehicle(conn):
         conn.execute(sql, (plate, height, width, weight))
 
 @connect_db
+def clear_client(conn):
+    """Delete all clients from the DB."""
+    sql = "TRUNCATE TABLE client RESTART IDENTITY CASCADE"
+    conn.execute(sql)
+
+@connect_db
+def fill_client(conn):
+    """Generate a random client and insert it into the DB."""
+    clear_client()
+
+    for i in range(100):
+        name = fake.name()
+        phone = fake.phone_number()
+
+        sql = """
+        INSERT INTO client (name, phone)
+        VALUES (%s, %s)
+        """
+
+        conn.execute(sql, (name, phone))
+
+@connect_db
+def select_clients(conn):
+    """Select all clients from the DB."""
+    sql = "SELECT * FROM client LIMIT 10"
+    cur = conn.execute(sql)
+    return cur.fetchall()
+
+@connect_db
 def select_vehicles(conn):
     """Select all vehicles from the DB."""
     sql = "SELECT * FROM vehicle"
@@ -123,5 +152,8 @@ if __name__ == "__main__":
     fill_vehicle()
     for i in select_vehicles():
         print(i)
-
+    print("Clients have been generated and inserted into the database.")
+    fill_client()
+    for i in select_clients():
+        print(i)
 
