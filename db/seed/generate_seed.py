@@ -68,6 +68,37 @@ def fill_crew_members_and_account(conn):
         conn.execute(sql_account, (i + 1, f"{name.lower()}.{last_name.lower()}", "hashed_password", "driver"))
 
 @connect_db
+def clear_vehicle(conn):
+    """Delete all vehicles from the DB."""
+    sql = "TRUNCATE TABLE vehicle RESTART IDENTITY CASCADE"
+    conn.execute(sql)
+
+@connect_db
+def fill_vehicle(conn):
+    """Generate a random vehicle and insert it into the DB."""
+    clear_vehicle()
+
+    for i in range(10):
+        plate = fake.license_plate()
+        height = fake.random_int(min=1, max=5)
+        width = fake.random_int(min=1, max=5)
+        weight = fake.random_int(min=1, max=40)
+
+        sql = """
+        INSERT INTO vehicle (plate, height, width, weight)
+        VALUES (%s, %s, %s, %s)
+        """
+
+        conn.execute(sql, (plate, height, width, weight))
+
+@connect_db
+def select_vehicles(conn):
+    """Select all vehicles from the DB."""
+    sql = "SELECT * FROM vehicle"
+    cur = conn.execute(sql)
+    return cur.fetchall()
+
+@connect_db
 def select_crew_members(conn):
     """Select all crew member from the DB."""
     sql = "SELECT * FROM crew_member"
@@ -82,10 +113,15 @@ def select_accounts(conn):
     return cur.fetchall()
 
 if __name__ == "__main__":
-    fill_crew_members_and_account()
     print("Crew members and accounts have been generated and inserted into the database.")
+    fill_crew_members_and_account()
     for i in select_crew_members():
         print(i)
     for i in select_accounts():
         print(i)
+    print("Vehicles have been generated and inserted into the database.")
+    fill_vehicle()
+    for i in select_vehicles():
+        print(i)
+
 
