@@ -20,7 +20,7 @@ CREATE TABLE account (
     password_hash   text NOT NULL,
     role            text NOT NULL CHECK (role IN ('driver', 'dispatcher', 'admin')),
     crew_id         integer UNIQUE REFERENCES crew_member(id) ON DELETE SET NULL,
-    creadet_at      timestamptz NOT NULL DEFAULT now() 
+    created_at      timestamptz NOT NULL DEFAULT now() 
 );
 
 -- vehicles
