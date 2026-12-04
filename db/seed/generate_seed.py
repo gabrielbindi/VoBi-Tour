@@ -4,6 +4,10 @@ import psycopg
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
 from functools import wraps
+from faker import Faker
+
+fake = Faker("de_AT")
+Faker.seed(42)
 
 load_dotenv()
 
