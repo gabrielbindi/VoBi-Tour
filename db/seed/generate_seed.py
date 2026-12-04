@@ -139,6 +139,23 @@ def load_addresses():
 
     return addresses
 
+def check_location_exists(conn, address, house_number, postal_code, city):
+    """Check if a location already exists in the DB."""
+    sql = """
+    SELECT 1 FROM location
+    WHERE address = %s AND house_number = %s AND postal_code = %s AND city = %s
+    """
+    cur = conn.execute(sql, (address, house_number, postal_code, city))
+    return cur.fetchone() is not None
+
+def insert_location():
+    """Insert addresses into the DB."""
+    addresses = load_addresses()
+    print(addresses[("Weinzödl", "40", "8046", "Graz")])
+    for properties in addresses.values():
+        print(properties["properties"])
+        print(f"City; {properties["properties"].get("addr:city", "UNKNOWN")}")
+
 @connect_db
 def select_clients(conn):
     """Select all clients from the DB."""
@@ -184,5 +201,4 @@ if __name__ == "__main__":
         print(i)
 
     print("Addresses have been loaded from the GeoJSON file.")
-    for i in load_addresses().items():
-        print(i)
+    insert_location()
