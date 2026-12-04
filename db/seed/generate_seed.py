@@ -1,5 +1,6 @@
 import os
 import psycopg
+import json
 
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
@@ -8,6 +9,8 @@ from faker import Faker
 
 fake = Faker("de_AT")
 Faker.seed(42)
+
+ADDRESSES = "../osm/data/addresses.geojson"
 
 load_dotenv()
 
@@ -80,7 +83,7 @@ def fill_vehicle(conn):
 
     for i in range(10):
         plate = fake.license_plate()
-        height = fake.random_int(min=1, max=5)
+        height = fake.random_int(min=3, max=6)
         width = fake.random_int(min=1, max=5)
         weight = fake.random_int(min=1, max=40)
 
@@ -112,6 +115,14 @@ def fill_client(conn):
         """
 
         conn.execute(sql, (name, phone))
+
+def load_addresses():
+    """Load addresses from a GeoJSON file."""
+    with open(ADDRESSES, "r", encoding="utf-8") as f:
+        data = json.load(f)["features"]
+
+    for i in data:
+        print(i)
 
 @connect_db
 def select_clients(conn):
@@ -156,4 +167,6 @@ if __name__ == "__main__":
     fill_client()
     for i in select_clients():
         print(i)
+
+    load_addresses()
 
