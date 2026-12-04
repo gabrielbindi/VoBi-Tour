@@ -195,6 +195,12 @@ def set_depot(conn):
     conn.execute(sql)
 
 @connect_db
+def clear_tour(conn):
+    """Delete all tours from the DB."""
+    sql = "TRUNCATE TABLE tour RESTART IDENTITY CASCADE"
+    conn.execute(sql)
+
+@connect_db
 def select_clients(conn):
     """Select all clients from the DB."""
     sql = "SELECT * FROM client LIMIT 10"
