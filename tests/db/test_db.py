@@ -10,7 +10,7 @@ Testing vehicle_height
 """
 
 def test_negative_height(conn):
-    cur = conn.cursor
+    cur = conn.cursor()
     try:
         cur.execute("INSERT INTO vehicle(plate, height) VALUES ('G-123AB', '-100')")
         return false
@@ -18,7 +18,7 @@ def test_negative_height(conn):
         return true
 
 def test_positive_height(conn):
-    cur = conn.cursor
+    cur = conn.cursor()
     try:
         cur.execute("INSERT INTO vehicle(plate, height) VALUES ('G-123AB, '3.5')")
         return true
@@ -30,7 +30,7 @@ Testing vehicle_width
 """
 
 def test_negative_width(conn):
-    cur = conn.cursor
+    cur = conn.cursor()
     try:
         cur.execute("INSERT INTO vehicle(plate, width) VALUES ('G-123AB', '-100')")
         return false
@@ -38,7 +38,7 @@ def test_negative_width(conn):
         return true
 
 def test_positive_width(conn):
-    cur = conn.cursor
+    cur = conn.cursor()
     try:
         cur.execute("INSERT INTO vehicle(plate, width) VALUES ('G-123AB', '-100')")
         return false
@@ -46,7 +46,7 @@ def test_positive_width(conn):
         return true
 
 def test_select_height(conn):
-    cur = conn.cursor
+    cur = conn.cursor()
 
     cur.execute("SELECT id, plate, height FROM vehicle WHERE height > 3")
     output = cur.fetchall()
