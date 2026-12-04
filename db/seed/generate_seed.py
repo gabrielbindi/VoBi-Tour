@@ -181,8 +181,9 @@ def insert_location(conn):
             VALUES (%s, %s, %s, %s, %s, %s)
             """
             conn.execute(sql, (point, pair[0][0], pair[0][1], pair[0][2], pair[0][3], label))
+    
+    set_depot(conn)
 
-@connect_db
 def set_depot(conn):
     """Mark the first location as the depot (only if there is none yet)."""
     sql = """
