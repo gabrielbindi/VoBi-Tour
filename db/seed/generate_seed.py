@@ -119,10 +119,25 @@ def fill_client(conn):
 def load_addresses():
     """Load addresses from a GeoJSON file."""
     with open(ADDRESSES, "r", encoding="utf-8") as f:
-        data = json.load(f)["features"]
+        features = json.load(f)["features"]
 
-    for i in data:
-        print(i)
+    addresses = {}
+    for feature in features:
+        properties = feature["properties"]
+        
+        address = properties.get("addr:street", "UNKNOWN")
+        house_number = properties.get("addr:housenumber", "UNKNOWN")
+        postal_code = properties.get("addr:postcode", "UNKNOWN")
+        city = properties.get("addr:city", "UNKNOWN")
+
+        key = (address, house_number, postal_code, city)
+        if not all(key):
+            print(f"Skipping address due to missing fields: {key}")
+            continue
+
+        addresses[key] = feature
+
+    return addresses
 
 @connect_db
 def select_clients(conn):
@@ -168,5 +183,6 @@ if __name__ == "__main__":
     for i in select_clients():
         print(i)
 
-    load_addresses()
-
+    print("Addresses have been loaded from the GeoJSON file.")
+    for i in load_addresses().items():
+        print(i)
