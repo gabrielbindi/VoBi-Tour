@@ -250,6 +250,28 @@ def clear_tour_crew(conn):
     conn.execute(sql)
 
 @connect_db
+def fill_tour_crew(conn):
+    """Generate a random tour_crew and insert it into the DB."""
+    clear_tour_crew()
+    used = set()
+
+    for i in range(10):
+        crew_id = fake.random_int(min=1, max=10)
+        tour_id = fake.random_int(min=1, max=10)
+
+        while (tour_id, crew_id) in used:
+            crew_id = fake.random_int(min=1, max=10)
+            tour_id = fake.random_int(min=1, max=10)
+        used.add((tour_id, crew_id))
+
+        sql = """
+        INSERT INTO tour_crew (tour_id, crew_id)
+        VALUES (%s, %s)
+        """
+
+        conn.execute(sql, (tour_id, crew_id))
+
+@connect_db
 def select_clients(conn):
     """Select all clients from the DB."""
     sql = "SELECT * FROM client LIMIT 10"
@@ -280,18 +302,10 @@ def select_accounts(conn):
 if __name__ == "__main__":
     print("Crew members and accounts have been generated and inserted into the database.")
     fill_crew_members_and_account()
-    for i in select_crew_members():
-        print(i)
-    for i in select_accounts():
-        print(i)
     print("Vehicles have been generated and inserted into the database.")
     fill_vehicle()
-    for i in select_vehicles():
-        print(i)
     print("Clients have been generated and inserted into the database.")
     fill_client()
-    for i in select_clients():
-        print(i)
 
     print("Addresses have been loaded from the GeoJSON file.")
     insert_location()
@@ -301,3 +315,6 @@ if __name__ == "__main__":
 
     print("Cargo has been generated and inserted into the database.")
     fill_cargo()
+
+    print("Tour crew assignments have been generated and inserted into the database.")
+    fill_tour_crew()
