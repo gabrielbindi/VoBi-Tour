@@ -226,6 +226,24 @@ def clear_cargo(conn):
     conn.execute(sql)
 
 @connect_db
+def fill_cargo(conn):
+    """Generate a random cargo and insert it into the DB."""
+    clear_cargo()
+
+    for i in range(10):
+        client_id = fake.random_int(min=1, max=100)
+        location_id = fake.random_int(min=1, max=400)
+        typ = fake.random_element(elements=('paper', 'residual_waste', 'packaging', 'parcel', 'passenger'))
+        volume = fake.random_int(min=1, max=420)
+
+        sql = """
+        INSERT INTO cargo (client_id, location_id, typ, volume)
+        VALUES (%s, %s, %s, %s)
+        """
+
+        conn.execute(sql, (client_id, location_id, typ, volume))
+
+@connect_db
 def select_clients(conn):
     """Select all clients from the DB."""
     sql = "SELECT * FROM client LIMIT 10"
@@ -274,3 +292,6 @@ if __name__ == "__main__":
 
     print("Tours have been generated and inserted into the database.")
     fill_tour()
+
+    print("Cargo has been generated and inserted into the database.")
+    fill_cargo()
