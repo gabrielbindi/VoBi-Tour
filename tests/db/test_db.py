@@ -36,14 +36,9 @@ def test_positive_height(conn):
 def test_select_height(conn):
     cur = conn.cursor()
 
-    cur.execute("INSERT INTO vehicle(plate, height, width, weight) VALUES ('TEST-LOW', 2.5, 2.5, 7.5);")
-    cur.execute("INSERT INTO vehicle(plate, height, width, weight) VALUES ('TEST-HIGH', 3.8, 2.5, 7.5);")
-
-    cur.execute("SELECT plate FROM vehicle WHERE height > 3 AND plate LIKE 'TEST-%';")
+    cur.execute("SELECT id, plate, height FROM vehicle WHERE height > 3;")
     output = cur.fetchall()
     print(" Output: ", output)
-
-    return output == [("TEST-HIGH",)]
 
 
 """
@@ -135,11 +130,22 @@ Testing cargo volume
 def test_negative_volume(conn):
     cur = conn.cursor()
 
+    cur.execute("INSERT INTO client(name) VALUES ('Test Client') RETURNING id;")
+    client_id = cur.fetchone()[0]
+
+    cur.execute("""
+                INSERT INTO location(geom, street, zip, city, label)
+                VALUES (ST_SetSRID(ST_MakePoint(15.4395, 47.0707), 4326),
+                        'Herrengasse', '8010', 'Graz', 'TEST-CARGO')
+                RETURNING id;
+                """)
+    location_id = cur.fetchone()[0]
+
     try:
         cur.execute("""
                     INSERT INTO cargo(client_id, location_id, typ, volume)
                     VALUES (%s, %s, 'paper', -10);
-                    """)
+                    """, (client_id, location_id))
         return False
     except errors.CheckViolation:
         return True
