@@ -125,10 +125,10 @@ def load_addresses():
     for feature in features:
         properties = feature["properties"]
         
-        address = properties.get("addr:street", "UNKNOWN")
-        house_number = properties.get("addr:housenumber", "UNKNOWN")
-        postal_code = properties.get("addr:postcode", "UNKNOWN")
-        city = properties.get("addr:city", "UNKNOWN")
+        address = properties.get("addr:street")
+        house_number = properties.get("addr:housenumber")
+        postal_code = properties.get("addr:postcode")
+        city = properties.get("addr:city")
 
         key = (address, house_number, postal_code, city)
         if not all(key):
@@ -166,11 +166,11 @@ def insert_location(conn):
     """Insert addresses into the DB."""
     addresses = load_addresses()
     for feature in addresses.values():
-        street = feature["properties"].get("addr:street", "UNKNOWN")
-        house_number = feature["properties"].get("addr:housenumber", "UNKNOWN")
-        zip = feature["properties"].get("addr:postcode", "UNKNOWN")
-        city = feature["properties"].get("addr:city", "UNKNOWN")
-        name = feature["properties"].get("name", "UNKNOWN")
+        street = feature["properties"]
+        house_number = feature["properties"]
+        zip = feature["properties"]
+        city = feature["properties"]
+        name = feature["properties"]
 
         geometry = feature["geometry"]
 
