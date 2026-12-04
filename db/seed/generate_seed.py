@@ -139,7 +139,6 @@ def load_addresses():
 
     return addresses
 
-@connect_db
 def check_location_exists(conn, street, house_number, zip, city):
     """Check if a location already exists in the DB."""
     sql = """
@@ -147,29 +146,41 @@ def check_location_exists(conn, street, house_number, zip, city):
     WHERE street = %s AND house_number = %s AND zip = %s AND city = %s
     """
     cur = conn.execute(sql, (street, house_number, zip, city))
+
     if cur.fetchone() is None:
         return True
     else:
         return False
 
+def polygon_to_point(conn, geometry):
+    """Convert a polygon (or point) geometry to a point."""
+    geojson_text = json.dumps(geometry)
+    sql = """
+        SELECT ST_SetSRID(ST_Centroid(ST_GeomFromGeoJSON(%s)), 4326) AS geom
+    """
+    cur = conn.execute(sql, (geojson_text,))
+    return cur.fetchone()["geom"]
+
 @connect_db
 def insert_location(conn):
     """Insert addresses into the DB."""
     addresses = load_addresses()
-    for properties in addresses.values():
-        street = properties["properties"].get("addr:street", "UNKNOWN")
-        house_number = properties["properties"].get("addr:housenumber", "UNKNOWN")
-        zip = properties["properties"].get("addr:postcode", "UNKNOWN")
-        city = properties["properties"].get("addr:city", "UNKNOWN")
+    for feature in addresses.values():
+        street = feature["properties"].get("addr:street", "UNKNOWN")
+        house_number = feature["properties"].get("addr:housenumber", "UNKNOWN")
+        zip = feature["properties"].get("addr:postcode", "UNKNOWN")
+        city = feature["properties"].get("addr:city", "UNKNOWN")
+        name = feature["properties"].get("name", "UNKNOWN")
 
-        print("TRUE", check_location_exists(street, house_number, zip, city))
-        if check_location_exists(street, house_number, zip, city):
-            print("LOCATION EXISTS")
+        geometry = feature["geometry"]
+
+        if check_location_exists(conn, street, house_number, zip, city):
+            point = polygon_to_point(conn, geometry)
             sql = """
-            INSERT INTO location (street, house_number, zip, city)
-            VALUES (%s, %s, %s, %s)
+            INSERT INTO location (geom, street, house_number, zip, city, label)
+            VALUES (%s, %s, %s, %s, %s, %s)
             """
-            conn.execute(sql, (street, house_number, zip, city))
+            conn.execute(sql, (point, street, house_number, zip, city, name))
 
 @connect_db
 def select_clients(conn):
