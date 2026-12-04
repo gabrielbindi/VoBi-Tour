@@ -165,22 +165,16 @@ def polygon_to_point(conn, geometry):
 def insert_location(conn):
     """Insert addresses into the DB."""
     addresses = load_addresses()
-    for feature in addresses.values():
-        street = feature["properties"]
-        house_number = feature["properties"]
-        zip = feature["properties"]
-        city = feature["properties"]
-        name = feature["properties"]
+    for (street, house_number, zip_code, city), feature in addresses.items():
+        label = feature["properties"].get("name") or f"{street} {house_number}"
 
-        geometry = feature["geometry"]
-
-        if check_location_exists(conn, street, house_number, zip, city):
-            point = polygon_to_point(conn, geometry)
+        if check_location_exists(conn, street, house_number, zip_code, city):
+            point = polygon_to_point(conn, feature["geometry"])
             sql = """
             INSERT INTO location (geom, street, house_number, zip, city, label)
             VALUES (%s, %s, %s, %s, %s, %s)
             """
-            conn.execute(sql, (point, street, house_number, zip, city, name))
+            conn.execute(sql, (point, street, house_number, zip_code, city, label))
 
 @connect_db
 def select_clients(conn):
