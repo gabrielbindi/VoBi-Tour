@@ -18,6 +18,14 @@ def connect():
     )
     return conn
 
-with connect().cursor() as cur:
-    cur.execute("SELECT version();")
-    print(cur.fetchone())
+def connect_db(func):
+    """Decorator: gives the function an open connection as first argument.
+
+    "with connect() as conn" commits when the block ends without an error,
+    rolls back when an exception happens, and closes the connection.
+    """
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        with connect() as conn:
+            return func(conn, *args, **kwargs)
+    return wrapper
