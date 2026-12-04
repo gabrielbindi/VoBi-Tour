@@ -278,6 +278,34 @@ def clear_tour_vehicle(conn):
     conn.execute(sql)
 
 @connect_db
+def fill_tour_vehicle(conn):
+    """Generate a random tour_vehicle and insert it into the DB."""
+    clear_tour_vehicle()
+    used = set()
+
+    for i in range(10):
+        vehicle_id = fake.random_int(min=1, max=10)
+        tour_id = fake.random_int(min=1, max=10)
+
+        while (tour_id, vehicle_id) in used:
+            vehicle_id = fake.random_int(min=1, max=10)
+            tour_id = fake.random_int(min=1, max=10)
+        used.add((tour_id, vehicle_id))
+
+        sql = """
+        INSERT INTO tour_vehicle (tour_id, vehicle_id)
+        VALUES (%s, %s)
+        """
+
+        conn.execute(sql, (tour_id, vehicle_id))
+
+@connect_db
+def clear_stop(conn):
+    """Delete all stops from the DB."""
+    sql = "TRUNCATE TABLE stop RESTART IDENTITY CASCADE"
+    conn.execute(sql)
+
+@connect_db
 def select_clients(conn):
     """Select all clients from the DB."""
     sql = "SELECT * FROM client LIMIT 10"
@@ -324,3 +352,6 @@ if __name__ == "__main__":
 
     print("Tour crew assignments have been generated and inserted into the database.")
     fill_tour_crew()
+
+    print("Tour vehicle assignments have been generated and inserted into the database.")
+    fill_tour_vehicle()
