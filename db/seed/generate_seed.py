@@ -36,15 +36,17 @@ def connect_db(func):
     return wrapper
 
 @connect_db
-def clear_crew_members(conn):
+def clear_crew_members_and_account(conn):
     """Delete all crew members from the DB."""
-    sql = "TRUNCATE TABLE crew_member RESTART IDENTITY CASCADE"
-    conn.execute(sql)
+    sql_crew = "TRUNCATE TABLE crew_member RESTART IDENTITY CASCADE"
+    sql_account = "TRUNCATE TABLE account RESTART IDENTITY CASCADE"
+    conn.execute(sql_crew)
+    conn.execute(sql_account)
 
 @connect_db
-def crew_member(conn):
+def fill_crew_members_and_account(conn):
     """Generate a random crew member and insert it into the DB."""
-    clear_crew_members()
+    clear_crew_members_and_account()
 
     for i in range(10):
         name = fake.first_name()
@@ -67,7 +69,7 @@ def select_crew_members(conn):
     return cur.fetchall()
 
 if __name__ == "__main__":
-    crew_member()
+    fill_crew_members_and_account()
     for i in select_crew_members():
         print(i)
 
