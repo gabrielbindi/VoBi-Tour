@@ -4,6 +4,14 @@ from psycopg import errors
 DB_URL = "postgresql://vobi:vobi@localhost:5433/vobi_test"
 conn = psycopg.connect(DB_URL)
 
+def check_validation(conn, name, output):
+    conn.rollback()
+    if output:
+        print("OK ", name)
+        return 1
+    else:
+        print("FEHLER ", name)
+        return 0
 
 """
 Testing vehicle_height
@@ -12,7 +20,7 @@ Testing vehicle_height
 def test_negative_height(conn):
     cur = conn.cursor()
     try:
-        cur.execute("INSERT INTO vehicle(plate, height) VALUES ('G-123AB', '-100');")
+        cur.execute("INSERT INTO vehicle(plate, height, width, weight) VALUES ('G-123AB', '-1', '3.7', '7.5');")
         return False
     except errors.CheckViolation:
         return True
@@ -20,7 +28,7 @@ def test_negative_height(conn):
 def test_positive_height(conn):
     cur = conn.cursor()
     try:
-        cur.execute("INSERT INTO vehicle(plate, height) VALUES ('G-123AB, '3.5');")
+        cur.execute("INSERT INTO vehicle(plate, height, width, weight) VALUES ('G-123AB', '3.5', '3.7', '7.5');")
         return True
     except errors.CheckViolation:
         return False
@@ -40,7 +48,7 @@ Testing vehicle_width
 def test_negative_width(conn):
     cur = conn.cursor()
     try:
-        cur.execute("INSERT INTO vehicle(plate, width) VALUES ('G-123AB', '-100');")
+        cur.execute("INSERT INTO vehicle(plate, height, width, weight) VALUES ('G-123AB','3.5', '-1', '7.5');")
         return False
     except errors.CheckViolation:
         return True
@@ -48,15 +56,15 @@ def test_negative_width(conn):
 def test_positive_width(conn):
     cur = conn.cursor()
     try:
-        cur.execute("INSERT INTO vehicle(plate, width) VALUES ('G-123AB', '100');")
+        cur.execute("INSERT INTO vehicle(plate, height, width, weight) VALUES ('G-123AB', '3.5', '3.7', '7.5');")
         return True
     except errors.CheckViolation:
         return False
 
-def test_select_weight(conn):
+def test_select_width(conn):
     cur = conn.cursor()
 
-    cur.execute("SELECT id, plate, weight FROM vehicle WHERE weight > 3;")
+    cur.execute("SELECT id, plate, width FROM vehicle WHERE width > 0 LIMIT 10;")
     output = cur.fetchall()
     print(" Output: ", output)
 
@@ -72,7 +80,7 @@ def test_not_ids_complete(conn):
                     VALUES ('12345', '34567', '1230098952');
                     """)
         return False
-    except error.CheckViolation:
+    except errors.CheckViolation:
         return True
 
 
@@ -84,7 +92,7 @@ def test_ids_complete(conn):
                     VALUES ('12345', '34567', '1230098952', '0.5');
                     """)
         return True
-    except error.CheckViolation:
+    except errors.CheckViolation:
         return False
 
 def test_select_ids(conn):
@@ -107,8 +115,32 @@ def test_negative_volume(conn):
     cur = conn.cursor()
 
     try:
-        cur.execute("INSERT INTO cargo(volume) INSERT('-10');")
+        cur.execute("INSERT INTO cargo(volume) VALUES('-10');")
         return False
     except error.CheckViolation:
         return True
 
+
+accepted = 0
+
+#vehicle_height
+accepted += check_validation(conn, "Negative height denied", test_negative_height(conn))
+accepted += check_validation(conn, "Positive height accepted", test_positive_height(conn))
+accepted += check_validation(conn, "SELECT vehicle height ", test_select_height(conn))
+
+#vehicle_width
+accepted += check_validation(conn, "Negative width denied", test_negative_width(conn))
+accepted += check_validation(conn, "Positive width accepted", test_positive_width(conn))
+accepted += check_validation(conn, "SELECT vehicle width ", test_select_width(conn))
+
+#location_ids
+accepted += check_validation(conn, "Uncomplete IDs! -- rejected", test_not_ids_complete(conn))
+accepted += check_validation(conn, "Complete IDs! -- accepted", test_ids_complete(conn))
+accepted += check_validation(conn, "SELECT location ids ", test_select_ids(conn))
+
+#cargo_volume
+accepted += check_validation(conn, "Negative volume denied", test_negative_volume(conn))
+
+
+print(f"\n{accepted} / 10 Tests accepted")
+conn.close()
