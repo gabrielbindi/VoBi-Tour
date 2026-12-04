@@ -30,3 +30,15 @@ def connect_db(func):
         with connect() as conn:
             return func(conn, *args, **kwargs)
     return wrapper
+
+@connect_db
+def version(conn):
+    sql = "SELECT version() AS version"
+
+    cur = conn.execute(sql)
+    return cur.fetchone()
+
+if __name__ == "__main__":
+    print(version())
+
+
