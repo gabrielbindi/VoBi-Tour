@@ -171,6 +171,15 @@ def polygon_to_point(conn, geometry):
     cur = conn.execute(sql, (geojson_text,))
     return cur.fetchone()["geom"]
 
+def is_inside_bbox(conn, point):
+    """True if the point lies inside the test area (BBOX)."""
+    sql = """
+        SELECT ST_Intersects(%s::geometry,
+                             ST_MakeEnvelope(%s, %s, %s, %s, 4326)) AS inside
+    """
+    cur = conn.execute(sql, (point, MIN_LON, MIN_LAT, MAX_LON, MAX_LAT))
+    return cur.fetchone()["inside"]
+
 @connect_db
 def insert_location(conn):
     """Insert addresses into the DB."""
