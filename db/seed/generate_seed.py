@@ -150,7 +150,7 @@ def load_addresses():
     return addresses
 
 def location_is_new(conn, street, house_number, zip, city):
-    """Check if a location already exists in the DB."""
+    """True if the location is not in the DB yet."""
     sql = """
     SELECT 1 FROM location
     WHERE street = %s AND house_number = %s AND zip = %s AND city = %s
