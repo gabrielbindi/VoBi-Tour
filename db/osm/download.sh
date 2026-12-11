@@ -5,6 +5,12 @@ docker compose run --rm osm-tools bash -c '
 set -e
 mkdir -p data
 
+if [ -z "$BBOX" ]; then
+    echo "ERROR: BBOX is not set in .env" >&2
+    exit 1
+fi
+echo "Using BBOX: $BBOX"
+
 AUSTRIA="data/austria-latest.osm.pbf"
 
 if [ -f "$AUSTRIA" ]; then
