@@ -149,7 +149,7 @@ def load_addresses():
 
     return addresses
 
-def check_location_exists(conn, street, house_number, zip, city):
+def location_is_new(conn, street, house_number, zip, city):
     """Check if a location already exists in the DB."""
     sql = """
     SELECT 1 FROM location
@@ -188,7 +188,7 @@ def insert_location(conn):
     for pair in addresses.items():
         label = pair[1]["properties"].get("name") or f"{pair[0][0]} {pair[0][1]}"
 
-        if check_location_exists(conn, pair[0][0], pair[0][1], pair[0][2], pair[0][3]):
+        if location_is_new(conn, pair[0][0], pair[0][1], pair[0][2], pair[0][3]):
             point = polygon_to_point(conn, pair[1]["geometry"])
             sql = """
             INSERT INTO location (geom, street, house_number, zip, city, label)
