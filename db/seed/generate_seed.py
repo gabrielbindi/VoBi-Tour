@@ -184,18 +184,22 @@ def is_inside_bbox(conn, point):
 def insert_location(conn):
     """Insert addresses into the DB."""
     clear_location()
+    skipped = 0
     addresses = load_addresses()
     for pair in addresses.items():
         label = pair[1]["properties"].get("name") or f"{pair[0][0]} {pair[0][1]}"
 
         if location_is_new(conn, pair[0][0], pair[0][1], pair[0][2], pair[0][3]):
             point = polygon_to_point(conn, pair[1]["geometry"])
+            if not is_inside_bbox(conn, point):
+                skipped += 1
+                continue
             sql = """
             INSERT INTO location (geom, street, house_number, zip, city, label)
             VALUES (%s, %s, %s, %s, %s, %s)
             """
             conn.execute(sql, (point, pair[0][0], pair[0][1], pair[0][2], pair[0][3], label))
-    
+    print(f"Skipped {skipped} addresses outside BBOX")
     set_depot(conn)
 
 def set_depot(conn):
