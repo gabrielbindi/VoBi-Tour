@@ -13,6 +13,10 @@ Faker.seed(42)
 ADDRESSES = "../osm/data/addresses.geojson"
 
 load_dotenv()
+bbox_env = os.getenv("BBOX")
+if not bbox_env:
+    raise SystemExit("ERROR: BBOX is not set in .env")
+MIN_LON, MIN_LAT, MAX_LON, MAX_LAT = map(float, bbox_env.split(","))
 
 def connect():
     """Open a connection to the DB container (port is published on localhost)."""
