@@ -22,12 +22,11 @@ else
 fi
 
 osmium extract \
-    --bbox 15.31666,47.08,15.45141,47.13223 \
+    --bbox "$BBOX" \
     --strategy complete_ways \
     --overwrite \
     -o data/goesting.osm.pbf \
     "$AUSTRIA"
-
 
 echo "Converting to XML"
 
