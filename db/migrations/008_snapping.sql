@@ -34,7 +34,7 @@ BEGIN
         ORDER BY w.the_geom <-> p_geom
         LIMIT 5
     ) w
-    ORDER BY distance_m
+    ORDER BY distance_m, w.osm_id, w.source_osm
     LIMIT 1;
 
     -- if no segment found or too far away -> leave everything NULL
