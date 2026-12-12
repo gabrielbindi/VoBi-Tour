@@ -10,7 +10,7 @@ CREATE TABLE stop (
     status           text NOT NULL DEFAULT 'open'
                      CHECK (status IN ('open', 'done', 'skipped', 'reassigned')),
     -- driver override, NULL = use location.side
-    side             text CHECK (side IN ('left', 'right', 'any')),
+    side             text CHECK (side IN ('left', 'right')),
     priority         integer,
     special_type     text
                      CHECK (special_type IN ('start', 'depot', 'end')),
