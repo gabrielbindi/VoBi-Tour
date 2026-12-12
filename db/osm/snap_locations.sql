@@ -46,4 +46,11 @@ snapped AS (
             distance_m
     FROM with_cross
 )
-SELECT * FROM snapped;
+UPDATE location l
+SET way_osm_id       = s.way_osm_id,
+    from_node_osm_id = s.from_node_osm_id,
+    to_node_osm_id   = s.to_node_osm_id,
+    edge_fraction    = s.edge_fraction,
+    side             = s.side
+FROM snapped s
+WHERE l.id = s.id;
