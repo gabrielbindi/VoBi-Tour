@@ -19,7 +19,7 @@ WITH nearest_segments AS (
     ) w
     ORDER BY l.id, distance_m
 )
-SELECT id, osm_id,
+SELECT id, osm_id, ST_LineLocatePoint(the_geom, geom),
        CASE WHEN distance_m <= 100 THEN distance_m ELSE NULL END AS distance_m
 FROM nearest_segments
 LIMIT 5;
