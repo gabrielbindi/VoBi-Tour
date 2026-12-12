@@ -23,11 +23,10 @@ BEGIN
     END IF;
 
 WITH nearest_segments AS (
-    SELECT DISTINCT ON (l.id)
-        l.geom, l.id, w.osm_id, w.source_osm, w.target_osm, w.the_geom,
-        round(ST_Distance(l.geom::geography, w.the_geom::geography)::numeric, 2) AS distance_m
-    FROM location l
-    CROSS JOIN LATERAL (
+    SELECT w.osm_id, w.source_osm, w.target_osm, w.the_geom,
+        ST_Distance(l.geom::geography, w.the_geom::geography)
+    INTO way_osm_id, from_node_osm_id, to_node_osm_id, v_line, v_dist
+    FROM (
         SELECT w.osm_id, w.source_osm, w.target_osm, w.the_geom
         FROM osm.ways w
         JOIN osm.configuration c ON w.tag_id = c.tag_id
@@ -36,6 +35,7 @@ WITH nearest_segments AS (
         LIMIT 5
     ) w
     ORDER BY l.id, distance_m
+    LIMIT 1;
 ),
 with_fraction AS (
     SELECT *, ST_LineLocatePoint(the_geom, geom) AS edge_fraction
