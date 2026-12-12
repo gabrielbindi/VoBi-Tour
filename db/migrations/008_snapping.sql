@@ -17,6 +17,10 @@ DECLARE
     v_p2    geometry;
     v_cross double precision;
 BEGIN
+    -- no road network imported yet -> leave everything NULL
+    IF p_geom IS NULL OR to_regclass('osm.ways') IS NULL THEN
+        RETURN;
+    END IF;
 
 WITH nearest_segments AS (
     SELECT DISTINCT ON (l.id)
