@@ -58,3 +58,19 @@ BEGIN
     END IF;
 END;
 $$;
+
+CREATE OR REPLACE FUNCTION location_snap_trigger()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    SELECT * INTO NEW.way_osm_id, NEW.from_node_osm_id, NEW.to_node_osm_id,
+                  NEW.edge_fraction, NEW.side
+    FROM snap_point(NEW.geom);
+    RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER trg_location_snap
+BEFORE INSERT OR UPDATE OF geom ON location
+FOR EACH ROW EXECUTE FUNCTION location_snap_trigger();
