@@ -29,4 +29,13 @@ osm2pgrouting \
     --port     "$PGPORT" \
     --clean
 
+echo "Snapping locations to the road network ..."
+PGPASSWORD="$POSTGRES_PASSWORD" psql \
+    -v ON_ERROR_STOP=1 \
+    --host     "$PGHOST" \
+    --port     "$PGPORT" \
+    --username "$POSTGRES_USER" \
+    --dbname   "$POSTGRES_DB" \
+    --file     snap_locations.sql
+
 echo "Done. Check with: \\dt $SCHEMA.*"
