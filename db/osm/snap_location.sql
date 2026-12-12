@@ -1,0 +1,5 @@
+-- Rules: nearest segment (KNN, 5 candidates, real distance in metres),
+--        never motorway / motorway_link, max. 100 m (else all snap fields NULL).
+-- The pin (location.geom) is never changed.
+-- Run after every OSM import:
+-- docker compose exec db psql -U vobitour -d vobitour -f /db/osm/snap_locations.sql
