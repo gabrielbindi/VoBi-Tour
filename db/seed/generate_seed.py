@@ -13,6 +13,10 @@ Faker.seed(42)
 ADDRESSES = "../osm/data/addresses.geojson"
 
 load_dotenv()
+bbox_env = os.getenv("BBOX")
+if not bbox_env:
+    raise SystemExit("ERROR: BBOX is not set in .env")
+MIN_LON, MIN_LAT, MAX_LON, MAX_LAT = map(float, bbox_env.split(","))
 
 def connect():
     """Open a connection to the DB container (port is published on localhost)."""
@@ -124,6 +128,7 @@ def clear_location(conn):
 
 def load_addresses():
     """Load addresses from a GeoJSON file."""
+    skipped = 0
     with open(ADDRESSES, "r", encoding="utf-8") as f:
         features = json.load(f)["features"]
 
@@ -138,15 +143,15 @@ def load_addresses():
 
         key = (address, house_number, postal_code, city)
         if not all(key):
-            print(f"Skipping address due to missing fields: {key}")
+            skipped += 1
             continue
 
         addresses[key] = feature
-
+    print(f"Loaded {len(addresses)} addresses from {ADDRESSES}, skipped {skipped} incomplete addresses")
     return addresses
 
-def check_location_exists(conn, street, house_number, zip, city):
-    """Check if a location already exists in the DB."""
+def location_is_new(conn, street, house_number, zip, city):
+    """True if the location is not in the DB yet."""
     sql = """
     SELECT 1 FROM location
     WHERE street = %s AND house_number = %s AND zip = %s AND city = %s
@@ -167,22 +172,35 @@ def polygon_to_point(conn, geometry):
     cur = conn.execute(sql, (geojson_text,))
     return cur.fetchone()["geom"]
 
+def is_inside_bbox(conn, point):
+    """True if the point lies inside the test area (BBOX)."""
+    sql = """
+        SELECT ST_Intersects(%s::geometry,
+                             ST_MakeEnvelope(%s, %s, %s, %s, 4326)) AS inside
+    """
+    cur = conn.execute(sql, (point, MIN_LON, MIN_LAT, MAX_LON, MAX_LAT))
+    return cur.fetchone()["inside"]
+
 @connect_db
 def insert_location(conn):
     """Insert addresses into the DB."""
     clear_location()
+    skipped = 0
     addresses = load_addresses()
     for pair in addresses.items():
         label = pair[1]["properties"].get("name") or f"{pair[0][0]} {pair[0][1]}"
 
-        if check_location_exists(conn, pair[0][0], pair[0][1], pair[0][2], pair[0][3]):
+        if location_is_new(conn, pair[0][0], pair[0][1], pair[0][2], pair[0][3]):
             point = polygon_to_point(conn, pair[1]["geometry"])
+            if not is_inside_bbox(conn, point):
+                skipped += 1
+                continue
             sql = """
             INSERT INTO location (geom, street, house_number, zip, city, label)
             VALUES (%s, %s, %s, %s, %s, %s)
             """
             conn.execute(sql, (point, pair[0][0], pair[0][1], pair[0][2], pair[0][3], label))
-    
+    print(f"Skipped {skipped} addresses outside BBOX")
     set_depot(conn)
 
 def set_depot(conn):

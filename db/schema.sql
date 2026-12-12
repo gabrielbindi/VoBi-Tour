@@ -18,6 +18,13 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
+-- Name: osm; Type: SCHEMA; Schema: -; Owner: -
+--
+
+CREATE SCHEMA osm;
+
+
+--
 -- Name: postgis; Type: EXTENSION; Schema: -; Owner: -
 --
 
@@ -53,6 +60,112 @@ CREATE DOMAIN public.cargo_type AS text
 	CONSTRAINT cargo_type_check CHECK ((VALUE = ANY (ARRAY['paper'::text, 'residual_waste'::text, 'packaging'::text, 'parcel'::text, 'passenger'::text])));
 
 
+--
+-- Name: location_snap_trigger(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.location_snap_trigger() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    SELECT * INTO NEW.way_osm_id, NEW.from_node_osm_id, NEW.to_node_osm_id,
+                  NEW.edge_fraction, NEW.side
+    FROM snap_point(NEW.geom);
+    RETURN NEW;
+END;
+$$;
+
+
+--
+-- Name: snap_point(public.geometry); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.snap_point(p_geom public.geometry, OUT way_osm_id bigint, OUT from_node_osm_id bigint, OUT to_node_osm_id bigint, OUT edge_fraction double precision, OUT side text) RETURNS record
+    LANGUAGE plpgsql STABLE
+    AS $$
+DECLARE
+    v_line  geometry;
+    v_dist  double precision;
+    v_p1    geometry;
+    v_p2    geometry;
+    v_cross double precision;
+BEGIN
+    -- no road network imported yet -> leave everything NULL
+    IF p_geom IS NULL OR to_regclass('osm.ways') IS NULL THEN
+        RETURN;
+    END IF;
+
+    -- find nearest segment (KNN, 5 candidates, real distance in metres),
+    SELECT w.osm_id, w.source_osm, w.target_osm, w.the_geom,
+        ST_Distance(p_geom::geography, w.the_geom::geography) AS distance_m
+    INTO way_osm_id, from_node_osm_id, to_node_osm_id, v_line, v_dist
+    FROM (
+        SELECT w.osm_id, w.source_osm, w.target_osm, w.the_geom
+        FROM osm.ways w
+        JOIN osm.configuration c ON w.tag_id = c.tag_id
+        WHERE c.tag_value NOT IN ('motorway', 'motorway_link')
+        ORDER BY w.the_geom <-> p_geom
+        LIMIT 5
+    ) w
+    ORDER BY distance_m, w.osm_id, w.source_osm
+    LIMIT 1;
+
+    -- if no segment found or too far away -> leave everything NULL
+    IF v_dist IS NULL OR v_dist > 100 THEN
+        way_osm_id       := NULL;
+        from_node_osm_id := NULL;
+        to_node_osm_id   := NULL;
+        edge_fraction    := NULL;
+        side             := NULL;
+        RETURN;
+    END IF;
+
+    edge_fraction := ST_LineLocatePoint(v_line, p_geom);
+    v_p1 := ST_LineInterpolatePoint(v_line, GREATEST(edge_fraction - 0.0001, 0));
+    v_p2 := ST_LineInterpolatePoint(v_line, LEAST(edge_fraction + 0.0001, 1));
+    v_cross := (ST_X(v_p2) - ST_X(v_p1)) * (ST_Y(p_geom) - ST_Y(v_p1)) - (ST_Y(v_p2) - ST_Y(v_p1)) * (ST_X(p_geom) - ST_X(v_p1));
+    IF v_cross > 0 THEN
+        side := 'left';
+    ELSE
+        side := 'right';
+    END IF;
+END;
+$$;
+
+
+--
+-- Name: snap_warnings(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.snap_warnings() RETURNS TABLE(location_id integer, address text, segment_name text, warning text)
+    LANGUAGE plpgsql STABLE
+    AS $$
+BEGIN
+    IF to_regclass('osm.ways') IS NULL THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    -- 2) no segment within 100 m
+    SELECT l.id, l.label, NULL::text, 'no_segment_within_100m'::text
+    FROM location l
+    WHERE l.way_osm_id IS NULL
+
+    UNION ALL
+
+    -- 2) segment name differs from the address street
+    SELECT l.id, l.label, w.name, 'name_mismatch'::text
+    FROM location l
+    JOIN osm.ways w ON w.osm_id = l.way_osm_id
+                   AND w.source_osm = l.from_node_osm_id
+                   AND w.target_osm = l.to_node_osm_id
+    WHERE w.name IS DISTINCT FROM l.street
+
+    ORDER BY 1;
+END;
+$$;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -67,7 +180,7 @@ CREATE TABLE public.account (
     password_hash text NOT NULL,
     role text NOT NULL,
     crew_id integer,
-    creadet_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT account_role_check CHECK ((role = ANY (ARRAY['driver'::text, 'dispatcher'::text, 'admin'::text])))
 );
 
@@ -271,10 +384,12 @@ CREATE TABLE public.location (
     from_node_osm_id bigint,
     to_node_osm_id bigint,
     edge_fraction double precision,
-    CONSTRAINT chk_location_osm_all_or_none CHECK (((num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 0) OR (num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 4))),
+    side text,
+    CONSTRAINT chk_location_osm_all_or_none CHECK (((num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side) = 0) OR (num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side) = 5))),
     CONSTRAINT chk_location_parent_not_self CHECK ((parent_id <> id)),
     CONSTRAINT location_edge_fraction_check CHECK (((edge_fraction >= (0)::double precision) AND (edge_fraction <= (1)::double precision))),
-    CONSTRAINT location_service_check CHECK ((service >= 0))
+    CONSTRAINT location_service_check CHECK ((service >= 0)),
+    CONSTRAINT location_side_check CHECK ((side = ANY (ARRAY['left'::text, 'right'::text])))
 );
 
 
@@ -444,11 +559,11 @@ CREATE TABLE public.stop (
     sequence integer,
     planned_arrival timestamp with time zone,
     status text DEFAULT 'open'::text NOT NULL,
-    side text DEFAULT 'any'::text NOT NULL,
+    side text,
     priority integer,
     special_type text,
     warning text,
-    CONSTRAINT stop_side_check CHECK ((side = ANY (ARRAY['left'::text, 'right'::text, 'any'::text]))),
+    CONSTRAINT stop_side_check CHECK ((side = ANY (ARRAY['left'::text, 'right'::text]))),
     CONSTRAINT stop_special_type_check CHECK ((special_type = ANY (ARRAY['start'::text, 'depot'::text, 'end'::text]))),
     CONSTRAINT stop_status_check CHECK ((status = ANY (ARRAY['open'::text, 'done'::text, 'skipped'::text, 'reassigned'::text])))
 );
@@ -1190,6 +1305,13 @@ CREATE UNIQUE INDEX stop_one_end_per_tour ON public.stop USING btree (tour_id) W
 --
 
 CREATE UNIQUE INDEX stop_one_start_per_tour ON public.stop USING btree (tour_id) WHERE (special_type = 'start'::text);
+
+
+--
+-- Name: location trg_location_snap; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_location_snap BEFORE INSERT OR UPDATE OF geom ON public.location FOR EACH ROW EXECUTE FUNCTION public.location_snap_trigger();
 
 
 --

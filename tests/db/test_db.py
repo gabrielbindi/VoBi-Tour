@@ -18,7 +18,11 @@ def connect():
 
 conn = connect()
 
+total = 0
+
 def check_validation(conn, name, output):
+    global total
+    total += 1
     conn.rollback()
     if output:
         print("OK ", name)
@@ -96,17 +100,33 @@ def test_select_width(conn):
 
 """
 Testing location_ids
+The trigger trg_location_snap overwrites the snap fields on INSERT and on
+UPDATE OF geom. To test the CHECK constraint itself, we UPDATE only the snap
+fields of an existing location (geom unchanged -> trigger does not fire).
 """
 
 def test_not_ids_complete(conn):
     cur = conn.cursor()
     try:
         cur.execute("""
-                    INSERT INTO location(geom, street, zip, city, label,
-                                         way_osm_id, from_node_osm_id, to_node_osm_id)
-                    VALUES (ST_SetSRID(ST_MakePoint(15.4395, 47.0707), 4326),
-                            'Herrengasse', '8010', 'Graz', 'TEST-LOCATION',
-                            12345, 34567, 1230098952);
+                    UPDATE location
+                    SET way_osm_id = 12345, from_node_osm_id = 34567, to_node_osm_id = 1230098952,
+                        edge_fraction = NULL, side = NULL
+                    WHERE id = 1;
+                    """)
+        return False
+    except errors.CheckViolation:
+        return True
+
+
+def test_ids_without_side(conn):
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+                    UPDATE location
+                    SET way_osm_id = 12345, from_node_osm_id = 34567, to_node_osm_id = 1230098952,
+                        edge_fraction = 0.5, side = NULL
+                    WHERE id = 1;
                     """)
         return False
     except errors.CheckViolation:
@@ -117,11 +137,10 @@ def test_ids_complete(conn):
     cur = conn.cursor()
     try:
         cur.execute("""
-                    INSERT INTO location(geom, street, zip, city, label,
-                                         way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction)
-                    VALUES (ST_SetSRID(ST_MakePoint(15.4395, 47.0707), 4326),
-                            'Herrengasse', '8010', 'Graz', 'TEST-LOCATION',
-                            12345, 34567, 1230098952, 0.5);
+                    UPDATE location
+                    SET way_osm_id = 12345, from_node_osm_id = 34567, to_node_osm_id = 1230098952,
+                        edge_fraction = 0.5, side = 'left'
+                    WHERE id = 1;
                     """)
         return True
     except errors.CheckViolation:
@@ -130,24 +149,114 @@ def test_ids_complete(conn):
 def test_select_ids(conn):
     cur = conn.cursor()
 
-    cur.execute("""
-                INSERT INTO location(geom, street, zip, city, label,
-                                     way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction)
-                VALUES (ST_SetSRID(ST_MakePoint(15.4395, 47.0707), 4326),
-                        'Herrengasse', '8010', 'Graz', 'TEST-LOCATION',
-                        12345, 34567, 1230098952, 0.5);
-                """)
+    try:
+        cur.execute("""
+                    UPDATE location
+                    SET way_osm_id = 12345, from_node_osm_id = 34567, to_node_osm_id = 1230098952,
+                        edge_fraction = 0.5, side = 'left'
+                    WHERE id = 1;
+                    """)
+    except errors.CheckViolation:
+        return False
 
     cur.execute("""
-                SELECT way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction
+                SELECT way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side
                 FROM location
-                WHERE label = 'TEST-LOCATION';
+                WHERE id = 1;
                 """)
 
     output = cur.fetchall()
     print(" Output: ", output)
 
-    return output == [(12345, 34567, 1230098952, 0.5)]
+    return output == [(12345, 34567, 1230098952, 0.5, 'left')]
+
+
+"""
+Testing snapping trigger (trg_location_snap)
+"""
+
+def test_trigger_insert_snaps(conn):
+    cur = conn.cursor()
+
+    # new location on the same pin as location 1, WITHOUT snap fields
+    cur.execute("""
+                INSERT INTO location(geom, street, zip, city, label)
+                SELECT geom, street, zip, city, 'TEST-TRIGGER' FROM location WHERE id = 1
+                RETURNING way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side;
+                """)
+    output = cur.fetchone()
+
+    cur.execute("""
+                SELECT way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side
+                FROM location WHERE id = 1;
+                """)
+    expected = cur.fetchone()
+    print(" Output: ", output)
+
+    return output[0] is not None and output == expected
+
+def test_trigger_moved_pin(conn):
+    cur = conn.cursor()
+
+    # move the pin of location 1 onto the pin of location 2
+    cur.execute("""
+                UPDATE location
+                SET geom = (SELECT geom FROM location WHERE id = 2)
+                WHERE id = 1
+                RETURNING way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side;
+                """)
+    output = cur.fetchone()
+
+    cur.execute("""
+                SELECT way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side
+                FROM location WHERE id = 2;
+                """)
+    expected = cur.fetchone()
+
+    return output[0] is not None and output == expected
+
+def test_trigger_far_away(conn):
+    cur = conn.cursor()
+
+    # Herrengasse (city centre) is outside the imported road network -> no segment within 100 m
+    cur.execute("""
+                INSERT INTO location(geom, street, zip, city, label)
+                VALUES (ST_SetSRID(ST_MakePoint(15.4395, 47.0707), 4326),
+                        'Herrengasse', '8010', 'Graz', 'TEST-TRIGGER-FAR')
+                RETURNING way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side;
+                """)
+    output = cur.fetchone()
+    print(" Output: ", output)
+
+    return output == (None, None, None, None, None)
+
+
+"""
+Testing stop side (NULL = use location.side, 'any' no longer allowed)
+"""
+
+def test_stop_side_any(conn):
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+                    INSERT INTO stop(tour_id, location_id, side)
+                    VALUES (1, (SELECT id FROM location WHERE is_depot), 'any');
+                    """)
+        return False
+    except errors.CheckViolation:
+        return True
+
+def test_stop_side_null(conn):
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+                    INSERT INTO stop(tour_id, location_id)
+                    VALUES (1, (SELECT id FROM location WHERE is_depot))
+                    RETURNING side;
+                    """)
+        return cur.fetchone()[0] is None
+    except (errors.CheckViolation, errors.NotNullViolation):
+        return False
 
 """
 Testing cargo volume
@@ -313,8 +422,18 @@ accepted += check_validation(conn, "SELECT vehicle width ", test_select_width(co
 
 #location_ids
 accepted += check_validation(conn, "Incomplete IDs! -- rejected", test_not_ids_complete(conn))
+accepted += check_validation(conn, "IDs without side! -- rejected", test_ids_without_side(conn))
 accepted += check_validation(conn, "Complete IDs! -- accepted", test_ids_complete(conn))
 accepted += check_validation(conn, "SELECT location ids ", test_select_ids(conn))
+
+#snapping_trigger
+accepted += check_validation(conn, "Trigger snaps new location", test_trigger_insert_snaps(conn))
+accepted += check_validation(conn, "Trigger re-snaps moved pin", test_trigger_moved_pin(conn))
+accepted += check_validation(conn, "Trigger: nothing within 100 m -- all NULL", test_trigger_far_away(conn))
+
+#stop_side
+accepted += check_validation(conn, "Stop side 'any' -- rejected", test_stop_side_any(conn))
+accepted += check_validation(conn, "Stop side NULL -- accepted", test_stop_side_null(conn))
 
 #cargo_volume
 accepted += check_validation(conn, "Negative volume denied", test_negative_volume(conn))
@@ -325,5 +444,5 @@ accepted += check_validation(conn, "Client of a stop (JOIN, seed)", test_seed_cl
 accepted += check_validation(conn, "Seed tours: stops, start and end at depot", test_seed_tour_structure(conn))
 
 
-print(f"\n{accepted} / 13 Tests accepted")
+print(f"\n{accepted} / {total} Tests accepted")
 conn.close()
