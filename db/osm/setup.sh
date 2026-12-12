@@ -2,9 +2,9 @@
 set -e
 cd "$(dirname "$0")"
 
-./migrate.sh
-(cd osm && ./start.sh)
-(cd seed && .venv/bin/python generate_seed.py)
+../migrate.sh
+./start.sh
+(cd ../seed && .venv/bin/python generate_seed.py)
 
 echo "Snapping seeded locations ..."
 docker compose exec -T db sh -c \
