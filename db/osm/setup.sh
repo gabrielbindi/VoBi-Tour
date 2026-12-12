@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -e
 
+cd "$(dirname "$0")"
+../migrate.sh
 TOURS=$(docker compose exec -T db sh -c \
   'psql -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM tour"')
 if [ "$TOURS" != "0" ]; then
@@ -8,9 +10,6 @@ if [ "$TOURS" != "0" ]; then
     exit 1
 fi
 
-cd "$(dirname "$0")"
-
-../migrate.sh
 ./start.sh
 (cd ../seed && .venv/bin/python generate_seed.py)
 
