@@ -45,6 +45,5 @@ snapped AS (
                 END AS side,
             distance_m
     FROM with_cross
-    ORDER BY id
 )
-SELECT * FROM snapped ORDER BY id;
+SELECT * FROM snapped;
