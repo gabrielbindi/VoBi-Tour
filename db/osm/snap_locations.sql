@@ -22,6 +22,12 @@ WITH nearest_segments AS (
 with_fraction AS (
     SELECT *, ST_LineLocatePoint(the_geom, geom) AS edge_fraction
     FROM nearest_segments
+),
+with_points AS (
+    SELECT *,
+            ST_LineInterpolatePoint(the_geom, GREATEST(edge_fraction - 0.0001, 0)) AS p1,
+            ST_LineInterpolatePoint(the_geom, LEAST(edge_fraction + 0.0001, 1)) AS p2
+    FROM with_fraction
 )
 SELECT id,
        CASE WHEN distance_m <= 100 THEN osm_id     END AS way_osm_id,
