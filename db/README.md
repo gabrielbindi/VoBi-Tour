@@ -122,8 +122,8 @@ Running the script twice does nothing.
 
 ### Rules
 
-- Never edit a migration that has already been applied.  
-  *Exception during development (until the first release):* small schema changes may be made directly in an existing migration. Everybody must then reset the database (`docker compose down -v`, `docker compose up -d`, `./db/osm/setup.sh`), because `migrate.sh` does not re-run an already applied file.
+- Never edit a migration that has already been applied.
+- *Exception during development (until the first release):* small schema changes may be made directly in an existing migration. Everybody must then reset the database (`docker compose down -v`, `docker compose up -d`, `./db/osm/setup.sh`), because `migrate.sh` does not re-run an already applied file.
 - Every change must be a new numbered file (`007_….sql`, `008_….sql`, …).
 - Do not put empty files into `db/migrations/`.
 - Constraint indexes (e.g. “exactly one start stop per tour”) belong next to their table.  
@@ -302,12 +302,15 @@ CROSS JOIN LATERAL snap_point(l.geom) s
 WHERE (l.way_osm_id, l.from_node_osm_id, l.to_node_osm_id, l.edge_fraction, l.side)
       IS DISTINCT FROM
       (s.way_osm_id, s.from_node_osm_id, s.to_node_osm_id, s.edge_fraction, s.side);
+
+-- locations without a stop point (no segment within 100 m)
+SELECT id, label FROM location WHERE way_osm_id IS NULL;
 ```
 
 ### Validation and known limits
 
 - `edge_fraction` and `side` were compared with pgRouting's own `pgr_findCloseEdges`. They match, except for pins **beyond the end** of a segment (fraction 0 or 1 with distance > 0): pgRouting always returns `l` there (its rule is "inside a right-side buffer with flat ends, else `l`"). For these pins the stop point is the node itself, so the side has no effect on routing.
-- Snapping uses the nearest segment, not the street name of the address. A segment with another name (yard access road, dead end) can be correct. A check list for such cases is planned.
+- Snapping uses the nearest segment, not the street name of the address. A segment with another name (yard access road, dead end) can be correct. This affects about 42 % of the addresses (mostly unnamed driveways). Most of them are correct, so no warning is shown. A warning for stops only reachable via private ways is planned with #28.
 - Tunnels are not filtered yet (planned via the street-attribute parser, #28).
 
 **Documentation**
