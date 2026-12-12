@@ -18,6 +18,10 @@ WITH nearest_segments AS (
         LIMIT 5
     ) w
     ORDER BY l.id, distance_m
+),
+with_fraction AS (
+    SELECT *, ST_LineLocatePoint(the_geom, geom) AS edge_fraction
+    FROM nearest_segments
 )
 SELECT id,
        CASE WHEN distance_m <= 100 THEN osm_id     END AS way_osm_id,
