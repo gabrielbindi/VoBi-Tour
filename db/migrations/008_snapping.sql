@@ -1,0 +1,2 @@
+-- Snapping rule in ONE place: nearest segment (no motorway), max. 100 m,
+-- side by cross product. Used by the trigger and by db/osm/snap_locations.sql.
