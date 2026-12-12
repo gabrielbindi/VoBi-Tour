@@ -56,13 +56,14 @@ CREATE TABLE location (
     label         text NOT NULL,
     parent_id     integer REFERENCES location (id),
     service       integer CHECK (service >= 0),
-    -- Snapping to OSM nodes
+    -- Stop point on an OSM way section (set by snap_locations.sql)
     way_osm_id          bigint,
     from_node_osm_id    bigint,
     to_node_osm_id      bigint,
     edge_fraction       double precision CHECK (edge_fraction BETWEEN 0 AND 1),
+    side text CHECK (side IN ('left', 'right')),
     CONSTRAINT chk_location_osm_all_or_none
-        CHECK (num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 0 OR num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction) = 4),
+        CHECK (num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side) = 0 OR num_nulls(way_osm_id, from_node_osm_id, to_node_osm_id, edge_fraction, side) = 5),
     CONSTRAINT chk_location_parent_not_self
         CHECK (parent_id <> id)
 );
