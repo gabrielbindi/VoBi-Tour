@@ -28,13 +28,20 @@ with_points AS (
             ST_LineInterpolatePoint(the_geom, GREATEST(edge_fraction - 0.0001, 0)) AS p1,
             ST_LineInterpolatePoint(the_geom, LEAST(edge_fraction + 0.0001, 1)) AS p2
     FROM with_fraction
+),
+with_cross AS (
+    SELECT *,
+            (ST_X(p2) - ST_X(p1)) * (ST_Y(geom) - ST_Y(p1)) - (ST_Y(p2) - ST_Y(p1)) * (ST_X(geom) - ST_X(p1)) AS cross_product
+    FROM with_points
 )
 SELECT id,
-       CASE WHEN distance_m <= 100 THEN osm_id     END AS way_osm_id,
-       CASE WHEN distance_m <= 100 THEN source_osm END AS from_node_osm_id,
-       CASE WHEN distance_m <= 100 THEN target_osm END AS to_node_osm_id,
-       CASE WHEN distance_m <= 100
-            THEN ST_LineLocatePoint(the_geom, geom) END AS edge_fraction,
-       distance_m
-FROM nearest_segments
+        CASE WHEN distance_m <= 100 THEN osm_id     END AS way_osm_id,
+        CASE WHEN distance_m <= 100 THEN source_osm END AS from_node_osm_id,
+        CASE WHEN distance_m <= 100 THEN target_osm END AS to_node_osm_id,
+        CASE WHEN distance_m <= 100 THEN edge_fraction END AS edge_fraction,
+        CASE WHEN distance_m <= 100 AND cross_product > 0 THEN 'left'
+            WHEN distance_m <= 100 AND cross_product < 0 THEN 'right'
+            END AS side,
+        distance_m
+FROM with_cross
 ORDER BY id;
