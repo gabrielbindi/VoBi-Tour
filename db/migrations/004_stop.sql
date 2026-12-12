@@ -16,6 +16,9 @@ CREATE TABLE stop (
                      CHECK (special_type IN ('start', 'depot', 'end')),
     warning          text,
 
+    -- driver override, NULL = use location.side
+    side text CHECK (side IN ('left', 'right', 'any')),
+
     FOREIGN KEY (zone_id, tour_id) REFERENCES zone (id, tour_id)
 );
 
