@@ -47,4 +47,4 @@ snapped AS (
     FROM with_cross
     ORDER BY id
 )
-SELECT * FROM snapped WHERE side IS NULL AND way_osm_id IS NOT NULL;
+SELECT * FROM snapped ORDER BY id;
