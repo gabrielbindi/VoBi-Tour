@@ -41,10 +41,10 @@ snapped AS (
             CASE WHEN distance_m <= 100 THEN target_osm END AS to_node_osm_id,
             CASE WHEN distance_m <= 100 THEN edge_fraction END AS edge_fraction,
             CASE WHEN distance_m <= 100 AND cross_product > 0 THEN 'left'
-                WHEN distance_m <= 100 AND cross_product < 0 THEN 'right'
+                WHEN distance_m <= 100 THEN 'right'
                 END AS side,
             distance_m
     FROM with_cross
     ORDER BY id
 )
-SELECT side, count(*) FROM snapped GROUP BY side;
+SELECT * FROM snapped WHERE side IS NULL AND way_osm_id IS NOT NULL;
