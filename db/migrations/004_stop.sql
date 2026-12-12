@@ -9,15 +9,12 @@ CREATE TABLE stop (
     planned_arrival  timestamptz,
     status           text NOT NULL DEFAULT 'open'
                      CHECK (status IN ('open', 'done', 'skipped', 'reassigned')),
-    side             text NOT NULL DEFAULT 'any'
-                     CHECK (side IN ('left', 'right', 'any')),
+    -- driver override, NULL = use location.side
+    side             text CHECK (side IN ('left', 'right', 'any')),
     priority         integer,
     special_type     text
                      CHECK (special_type IN ('start', 'depot', 'end')),
     warning          text,
-
-    -- driver override, NULL = use location.side
-    side text CHECK (side IN ('left', 'right', 'any')),
 
     FOREIGN KEY (zone_id, tour_id) REFERENCES zone (id, tour_id)
 );
