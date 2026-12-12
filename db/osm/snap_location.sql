@@ -18,6 +18,7 @@ WITH nearest_segments AS (
             LIMIT 5
         ) w
 )
-SELECT *
+SELECT id, osm_id,
+       CASE WHEN distance_m <= 100 THEN distance_m ELSE NULL END AS distance_m
 FROM nearest_segments
 LIMIT 5;
