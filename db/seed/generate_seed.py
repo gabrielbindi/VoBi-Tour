@@ -128,6 +128,7 @@ def clear_location(conn):
 
 def load_addresses():
     """Load addresses from a GeoJSON file."""
+    skipped = 0
     with open(ADDRESSES, "r", encoding="utf-8") as f:
         features = json.load(f)["features"]
 
@@ -142,11 +143,11 @@ def load_addresses():
 
         key = (address, house_number, postal_code, city)
         if not all(key):
-            print(f"Skipping address due to missing fields: {key}")
+            skipped += 1
             continue
 
         addresses[key] = feature
-
+    print(f"Loaded {len(addresses)} addresses from {ADDRESSES}, skipped {skipped} incomplete addresses")
     return addresses
 
 def location_is_new(conn, street, house_number, zip, city):
