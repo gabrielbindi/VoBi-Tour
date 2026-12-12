@@ -6,7 +6,7 @@
 
 WITH nearest_segments AS (
     SELECT DISTINCT ON (l.id)
-        l.geom, l.id, l.from_node_osm_id, l.to_node_osm_id, w.osm_id, w.source_osm, w.target_osm, w.the_geom,
+        l.geom, l.id, w.osm_id, w.source_osm, w.target_osm, w.the_geom,
         round(ST_Distance(l.geom::geography, w.the_geom::geography)::numeric, 2) AS distance_m
     FROM location l
     CROSS JOIN LATERAL (
