@@ -1,6 +1,9 @@
 import osmium
+from pathlib import Path
 
-PBF = "./data/goesting.osm.pbf"
+folder = Path(__file__).parent
+
+PBF = str(folder) + "/data/goesting.osm.pbf"
 WAY_KEYS = (
     # values (m / t / int)
     "maxheight",      # max_height
