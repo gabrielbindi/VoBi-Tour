@@ -43,8 +43,14 @@ def get_tags_way(keys: tuple, path: str) -> dict:
 def parse_length(length: str) -> tuple:
     """Calculates the specified length in meters and gives a status"""
     result = (None, "unparseable")
+
     if not length:
         return result
+
+    length = length.strip().replace(",", ".")
+
+    print(ureg(length).to("meter").magnitude)
+    return result
 
 
 
