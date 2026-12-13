@@ -70,7 +70,7 @@ def parse_length(length: str) -> tuple:
         if feet.isdigit() and inch.isdigit():
             length = f"{feet} ft + {inch} in"
             temp_result = ureg(length).to("meter")
-            result = [str(temp_result).split(" ")[0], "ok"]
+            result = [float(str(temp_result).split(" ")[0]), "ok"]
             return tuple(result)
         return unparseable
         
@@ -79,7 +79,6 @@ def parse_length(length: str) -> tuple:
 
     result = [float(ureg(length).to("meter").magnitude), "ok"]
     return tuple(result)
-
 
 if __name__ == "__main__":
     print(next(iter(get_tags_way(WAY_KEYS, PBF).items())))
