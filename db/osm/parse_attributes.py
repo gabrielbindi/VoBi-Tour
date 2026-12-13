@@ -51,6 +51,7 @@ def parse_length(length: str) -> tuple:
     unparseable = (None, "unparseable")
     known_word = (None, "known_word")
     known_words = ["default", "below_default", "none", "unsigned", "no_sign", "no_indications"]
+    math_signs = ["/", "*", "+", "-", "^", "(", ")", "pi", "e"]
 
     length = length.strip().replace(",", ".")
 
@@ -61,7 +62,11 @@ def parse_length(length: str) -> tuple:
         if word == length:
             return known_word
 
-    if "-" in length or not length[0].isdigit() or length.count(".") > 1 or "/" in length or "*" in length or "+" in length:
+    for sign in math_signs:
+        if sign in length:
+            return unparseable
+
+    if not length[0].isdigit() or length.count(".") > 1:
         return unparseable
 
     if "'" in length:
