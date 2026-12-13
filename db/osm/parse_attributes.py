@@ -54,7 +54,7 @@ def parse_length(length: str) -> tuple:
             return known_word
 
     length = length.strip().replace(",", ".")
-    if "-" in length or length == "0":
+    if "-" in length or length == "0" or not length[0].isdigit():
         return unparseable
 
     if "'" in length:
@@ -68,7 +68,6 @@ def parse_length(length: str) -> tuple:
             return tuple(result)
         return unparseable
         
-
     result = [float(ureg(length).to("meter").magnitude), "ok"]
     return tuple(result)
 
@@ -83,5 +82,7 @@ if __name__ == "__main__":
     CASES = ["10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
     for case in CASES:
         print(parse_length(case))
+
+    print(parse_length("non")[0], parse_length("2.5km")[1])
     
 
