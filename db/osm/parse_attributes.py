@@ -51,5 +51,9 @@ if __name__ == "__main__":
     items = list(get_tags_way(WAY_KEYS, PBF).items())
     for key, value in items[50:60]:
         print(key, value)
+
+    CASES = ["10 m", "10m", "2.5km", "100ft", "3'6\"", "12'6\"", "-2", "0", "none"]
+    for case in CASES:
+        print(parse_length(case))
     
 
