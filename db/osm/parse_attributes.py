@@ -56,7 +56,7 @@ def parse_length(length: str) -> tuple:
         return unparseable
 
     for word in known_words:
-        if word in length:
+        if word == length:
             return known_word
 
     length = length.strip().replace(",", ".")
