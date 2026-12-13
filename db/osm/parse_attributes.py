@@ -43,11 +43,20 @@ def get_tags_way(keys: tuple, path: str) -> dict:
 def parse_length(length: str) -> tuple:
     """Calculates the specified length in meters and gives a status"""
     unparseable = (None, "unparseable")
+    known_word = (None, "known_word")
+    known_words = ["default", "below_default", "none"]
 
     if not length:
         return unparseable
 
+    for word in known_words:
+        if word in length:
+            return known_word
+
     length = length.strip().replace(",", ".")
+    if "-" in length or length == "0":
+        return unparseable
+
     if "'" in length:
         length = length.split("'")
         feet = length[0]
@@ -62,7 +71,6 @@ def parse_length(length: str) -> tuple:
 
     result = [float(ureg(length).to("meter").magnitude), "ok"]
     return tuple(result)
-
 
 
 if __name__ == "__main__":
