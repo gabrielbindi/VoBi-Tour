@@ -52,6 +52,8 @@ def parse_length(length: str) -> tuple:
     known_word = (None, "known_word")
     known_words = ["default", "below_default", "none", "unsigned", "no_sign", "no_indications"]
 
+    length = length.strip().replace(",", ".")
+
     if not length:
         return unparseable
 
@@ -59,7 +61,6 @@ def parse_length(length: str) -> tuple:
         if word == length:
             return known_word
 
-    length = length.strip().replace(",", ".")
     if "-" in length or not length[0].isdigit() or length.count(".") > 1 or "/" in length or "*" in length or "+" in length:
         return unparseable
 
@@ -96,7 +97,7 @@ if __name__ == "__main__":
     for key, value in items[50:60]:
         print(key, value)
 
-    cases = ["0'0\"", "400'0\"", "99.995", "0", "0.004 km", "0.004km", "0.00", "3.5", "10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
+    cases = ["3.5/4", "0'0\"", "400'0\"", "99.995", "0", "0.004 km", "0.004km", "0.00", "3.5", "10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
     for case in cases:
         print(parse_length(case))
 

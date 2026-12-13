@@ -20,6 +20,7 @@ from parse_attributes import parse_length
     ("99.99", 99.99, "ok"),
     # --- known words ---
     ("default", None, "known_word"),
+    ("   default  ", None, "known_word"),
     ("below_default", None, "known_word"),
     ("none", None, "known_word"),
     ("unsigned", None, "known_word"),
@@ -39,12 +40,18 @@ from parse_attributes import parse_length
     ("3/2", None, "unparseable"),
     ("3*2", None, "unparseable"),
     ("-2", None, "unparseable"),
+    ("3.5 m + 1 m", None, "unparseable"),
+    ("3.5/4", None, "unparseable"),
     ("150", None, "unparseable"),
     ("3.5.5", None, "unparseable"),
     ("3 t", None, "unparseable"),
     ("1e3", None, "unparseable"),
     ("3.5;4", None, "unparseable"),
     ("3 m m", None, "unparseable"),
+    ("3^2 m", None, "unparseable"),
+    ("3(2) m", None, "unparseable"),
+    ("2 pi m", None, "unparseable"),
+    ("1e1 m", None, "unparseable"),
 ])
 
 def test_parse_length(raw, expected_value, expected_status):
