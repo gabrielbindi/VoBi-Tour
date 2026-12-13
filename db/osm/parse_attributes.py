@@ -95,6 +95,56 @@ def parse_length(length: str) -> tuple:
         return unparseable
     return tuple(result)
 
+def parse_weight(weight: str) -> tuple:
+    """Calculates the specified length in meters and gives a status"""
+    unparseable = (None, "unparseable")
+    known_word = (None, "known_word")
+    known_words = ["none", "unsigned"]
+    math_signs = ["/", "*", "+", "-", "^", "(", ")", "pi", "e"]
+
+    weight = weight.strip().replace(",", ".")
+
+    if not weight:
+        return unparseable
+
+    for word in known_words:
+        if word == weight:
+            return known_word
+
+    for sign in math_signs:
+        if sign in weight:
+            return unparseable
+
+    if not weight[0].isdigit() or weight.count(".") > 1:
+        return unparseable
+
+    if "'" in weight:
+        weight = length.split("'")
+        feet = weight[0]
+        inch = weight[1].split('"')[0]
+        if feet.isdigit() and inch.isdigit():
+            weight = f"{feet} ft + {inch} in"
+            temp_result = ureg(weight).to("metric_ton")
+            result = [float(str(temp_result).split(" ")[0]), "ok"]
+
+            if not result[0] > 0.1 or result[0] >= 1000.0:
+                return unparseable
+            return tuple(result)
+        return unparseable
+        
+    if not has_letter(weight):
+        weight += "t"
+
+    try: 
+        result = [round(float(ureg(weight).to("metric_ton").magnitude), 2), "ok"]
+    except:
+        return unparseable
+    
+    if not result[0] > 0.1 or result[0] >= 1000.0:
+        return unparseable
+    return tuple(result)
+
+
 if __name__ == "__main__":
     print(next(iter(get_tags_way(WAY_KEYS, PBF).items())))
 
