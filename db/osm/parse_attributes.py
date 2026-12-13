@@ -40,6 +40,12 @@ def get_tags_way(keys: tuple, path: str) -> dict:
 
     return tag_dict
 
+def has_letter(s: str) -> bool:
+    for sign in s:
+        if sign.isalpha():
+            return True
+    return False
+
 def parse_length(length: str) -> tuple:
     """Calculates the specified length in meters and gives a status"""
     unparseable = (None, "unparseable")
@@ -68,6 +74,9 @@ def parse_length(length: str) -> tuple:
             return tuple(result)
         return unparseable
         
+    if not has_letter(length):
+        length += "m"
+
     result = [float(ureg(length).to("meter").magnitude), "ok"]
     return tuple(result)
 
@@ -79,7 +88,7 @@ if __name__ == "__main__":
     for key, value in items[50:60]:
         print(key, value)
 
-    CASES = ["10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
+    CASES = ["3.5", "10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
     for case in CASES:
         print(parse_length(case))
 
