@@ -84,6 +84,7 @@ def test_parse_length(raw, expected_value, expected_status):
     ("3 m", None, "unparseable"),
     ("7.5 T", None, "unparseable"),
     ("16 ton", None, "unparseable"),
+    ("16ton", None, "unparseable"),
     ("3.5;7.5", None, "unparseable"),
 ])
 
