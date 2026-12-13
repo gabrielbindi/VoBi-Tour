@@ -101,6 +101,7 @@ def parse_weight(weight: str) -> tuple:
     known_word = (None, "known_word")
     known_words = ["none", "unsigned", "default"]
     math_signs = ["/", "*", "+", "-", "^", "(", ")", "pi", "e"]
+    osm_to_pint = {"lt": "short ton", "st": "long ton", "cwt": "long hundredweight"}
 
     weight = weight.strip().replace(",", ".")
 
@@ -118,19 +119,10 @@ def parse_weight(weight: str) -> tuple:
     if not weight[0].isdigit() or weight.count(".") > 1:
         return unparseable
 
-    if "'" in weight:
-        weight = length.split("'")
-        feet = weight[0]
-        inch = weight[1].split('"')[0]
-        if feet.isdigit() and inch.isdigit():
-            weight = f"{feet} ft + {inch} in"
-            temp_result = ureg(weight).to("metric_ton")
-            result = [float(str(temp_result).split(" ")[0]), "ok"]
-
-            if not result[0] > 0.1 or result[0] >= 1000.0:
-                return unparseable
-            return tuple(result)
-        return unparseable
+    for key, value in osm_to_pint.items():
+        if key in weight:
+            weight = weight.replace(key, value)
+    print(weight)
         
     if not has_letter(weight):
         weight += "t"
@@ -160,7 +152,7 @@ if __name__ == "__main__":
 
     print(float("000"))
 
-    cases_w = ["3.5", "3.5 t", "3.5t"]
+    cases_w = ["3.5", "3.5 t", "3.5t", "3.5 lt"]
     for case in cases_w:
         print(parse_weight(case))
     
