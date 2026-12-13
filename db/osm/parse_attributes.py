@@ -71,6 +71,9 @@ def parse_length(length: str) -> tuple:
             length = f"{feet} ft + {inch} in"
             temp_result = ureg(length).to("meter")
             result = [float(str(temp_result).split(" ")[0]), "ok"]
+
+            if not result[0] > 0.1 or result[0] >= 100.0:
+                return unparseable
             return tuple(result)
         return unparseable
         
@@ -93,7 +96,7 @@ if __name__ == "__main__":
     for key, value in items[50:60]:
         print(key, value)
 
-    cases = ["99.995", "0", "0.004 km", "0.004km", "0.00", "3.5", "10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
+    cases = ["400'0\"", "99.995", "0", "0.004 km", "0.004km", "0.00", "3.5", "10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
     for case in cases:
         print(parse_length(case))
 
