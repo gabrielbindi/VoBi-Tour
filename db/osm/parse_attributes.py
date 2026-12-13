@@ -99,7 +99,7 @@ def parse_weight(weight: str) -> tuple:
     """Calculates the specified length in meters and gives a status"""
     unparseable = (None, "unparseable")
     known_word = (None, "known_word")
-    known_words = ["none", "unsigned"]
+    known_words = ["none", "unsigned", "default"]
     math_signs = ["/", "*", "+", "-", "^", "(", ")", "pi", "e"]
 
     weight = weight.strip().replace(",", ".")
