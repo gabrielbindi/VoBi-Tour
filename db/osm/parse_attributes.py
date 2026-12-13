@@ -101,7 +101,7 @@ def parse_weight(weight: str) -> tuple:
     known_word = (None, "known_word")
     known_words = ["none", "unsigned", "default"]
     math_signs = ["/", "*", "+", "-", "^", "(", ")", "pi", "e"]
-    osm_to_pint = {"lt": "short ton", "st": "long ton", "cwt": "long hundredweight"}
+    osm_to_pint = {"lt": "long_ton", "st": "short_ton", "cwt": "long_hundredweight"}
 
     weight = weight.strip().replace(",", ".")
 
@@ -122,7 +122,6 @@ def parse_weight(weight: str) -> tuple:
     for key, value in osm_to_pint.items():
         if key in weight:
             weight = weight.replace(key, value)
-    print(weight)
         
     if not has_letter(weight):
         weight += "t"
