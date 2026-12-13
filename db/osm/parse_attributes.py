@@ -60,7 +60,7 @@ def parse_length(length: str) -> tuple:
             return known_word
 
     length = length.strip().replace(",", ".")
-    if "-" in length or not length[0].isdigit() or length.count(".") > 1:
+    if "-" in length or not length[0].isdigit() or length.count(".") > 1 or "/" in length or "*" in length or "+" in length:
         return unparseable
 
     if "'" in length:
