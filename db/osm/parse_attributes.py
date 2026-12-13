@@ -50,7 +50,7 @@ def parse_length(length: str) -> tuple:
     """Calculates the specified length in meters and gives a status"""
     unparseable = (None, "unparseable")
     known_word = (None, "known_word")
-    known_words = ["default", "below_default", "none"]
+    known_words = ["default", "below_default", "none", "unsigned", "no_sign", "no_indications"]
 
     if not length:
         return unparseable
