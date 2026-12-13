@@ -19,18 +19,22 @@ WAY_KEYS = (
     "bridge",         # bridge = this way is ON TOP
     "layer",          # needed to compare with the bridge
 )
-tag_dict = {}
-found_dict = {}
 
-for o in osmium.FileProcessor(PBF, osmium.osm.WAY):
+def get_tags_way(keys: list, path: str) -> dict:
+
+    tag_dict = {}
     found_dict = {}
-    for tag in WAY_KEYS:
-        if tag in o.tags:
-            found_dict[tag] = o.tags[tag]
-    if found_dict:
-        tag_dict[o.id] = found_dict
+    for o in osmium.FileProcessor(PBF, osmium.osm.WAY):
+        found_dict = {}
+        for tag in WAY_KEYS:
+            if tag in o.tags:
+                found_dict[tag] = o.tags[tag]
+        if found_dict:
+            tag_dict[o.id] = found_dict
 
-for key, value in tag_dict.items():
-    print(f"Key: {key} | Value: {value}")
+    return tag_dict
+
+if __name__ == "__main__":
+    print(next(iter(get_tags_way(WAY_KEYS, PBF).items())))
     
 
