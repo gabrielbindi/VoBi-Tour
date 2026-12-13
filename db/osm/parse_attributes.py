@@ -20,10 +20,11 @@ WAY_KEYS = (
     "layer",          # needed to compare with the bridge
 )
 
-def get_tags_way(keys: list, path: str) -> dict:
+def get_tags_way(keys: tuple, path: str) -> dict:
+    """Obens a osm file and returns a dict with keys"""
 
     tag_dict = {}
-    found_dict = {}
+
     for o in osmium.FileProcessor(path, osmium.osm.WAY):
         found_dict = {}
         for tag in keys:
