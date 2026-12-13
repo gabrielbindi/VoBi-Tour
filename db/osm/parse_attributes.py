@@ -24,7 +24,7 @@ WAY_KEYS = (
 )
 
 def get_tags_way(keys: tuple, path: str) -> dict:
-    """Obens a osm file and returns a dict with keys"""
+    """Opens {osm_way_id: {tag: value}} for ways with at least one key from keys"""
 
     tag_dict = {}
 
