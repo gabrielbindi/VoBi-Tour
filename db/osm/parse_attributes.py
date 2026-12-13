@@ -96,7 +96,7 @@ def parse_length(length: str) -> tuple:
     return tuple(result)
 
 def parse_weight(weight: str) -> tuple:
-    """Calculates the specified length in meters and gives a status"""
+    """Calculates the specified weight in tonnes and gives a status"""
     unparseable = (None, "unparseable")
     known_word = (None, "known_word")
     known_words = ["none", "unsigned", "default"]
