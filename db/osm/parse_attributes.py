@@ -77,7 +77,11 @@ def parse_length(length: str) -> tuple:
     if not has_letter(length):
         length += "m"
 
-    result = [float(ureg(length).to("meter").magnitude), "ok"]
+    try: 
+        result = [float(ureg(length).to("meter").magnitude), "ok"]
+    except:
+        return unparseable
+    
     if not result[0] > 0.1 or result[0] > 100.0:
         return unparseable
     return tuple(result)
@@ -89,8 +93,8 @@ if __name__ == "__main__":
     for key, value in items[50:60]:
         print(key, value)
 
-    CASES = ["0", "0.004 km", "0.004km", "0.00", "3.5", "10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
-    for case in CASES:
+    cases = ["0", "0.004 km", "0.004km", "0.00", "3.5", "10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
+    for case in cases:
         print(parse_length(case))
 
     print(parse_length("non")[0], parse_length("2.5km")[1])
