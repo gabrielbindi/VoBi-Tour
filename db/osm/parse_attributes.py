@@ -1,9 +1,9 @@
 import osmium
 from pathlib import Path
-from pint import UnitRegistery
+from pint import UnitRegistry
 
 folder = Path(__file__).parent
-ureg = UnitRegistery()
+ureg = UnitRegistry()
 
 PBF = str(folder) + "/data/goesting.osm.pbf"
 WAY_KEYS = (
@@ -42,6 +42,9 @@ def get_tags_way(keys: tuple, path: str) -> dict:
 
 def parse_length(length: str) -> tuple:
     """Calculates the specified length in meters and gives a status"""
+    result = (None, "unparseable")
+    if not length:
+        return result
 
 
 
@@ -52,7 +55,7 @@ if __name__ == "__main__":
     for key, value in items[50:60]:
         print(key, value)
 
-    CASES = ["10 m", "10m", "2.5km", "100ft", "3'6\"", "12'6\"", "-2", "0", "none"]
+    CASES = ["10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "-2", "0", "none"]
     for case in CASES:
         print(parse_length(case))
     
