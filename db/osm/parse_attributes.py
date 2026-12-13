@@ -102,7 +102,7 @@ def parse_weight(weight: str) -> tuple:
     known_words = ["none", "unsigned", "default"]
     math_signs = ["/", "*", "+", "-", "^", "(", ")", "pi", "e"]
     osm_to_pint = {"lt": "long_ton", "st": "short_ton", "cwt": "long_hundredweight"}
-    allowed_units = {"", "t", "kg", "lbs", "short_ton", "long_ton", "long_hundredweight"}
+    allowed_units = {"", "t", "kg", "lbs", "st", "lt", "cwt"}
 
     weight = weight.strip().replace(",", ".")
 
@@ -119,14 +119,14 @@ def parse_weight(weight: str) -> tuple:
 
     if not weight[0].isdigit() or weight.count(".") > 1:
         return unparseable
+    
+    unit = weight.lstrip("0123456789. ")
+    if unit not in allowed_units:
+        return unparseable
 
     for key, value in osm_to_pint.items():
         if key in weight:
             weight = weight.replace(key, value)
-
-    unit = weight.lstrip("0123456789. ")
-    if unit not in allowed_units:
-        return unparseable
         
     if not has_letter(weight):
         weight += "t"
