@@ -24,9 +24,9 @@ def get_tags_way(keys: list, path: str) -> dict:
 
     tag_dict = {}
     found_dict = {}
-    for o in osmium.FileProcessor(PBF, osmium.osm.WAY):
+    for o in osmium.FileProcessor(path, osmium.osm.WAY):
         found_dict = {}
-        for tag in WAY_KEYS:
+        for tag in keys:
             if tag in o.tags:
                 found_dict[tag] = o.tags[tag]
         if found_dict:
@@ -36,5 +36,9 @@ def get_tags_way(keys: list, path: str) -> dict:
 
 if __name__ == "__main__":
     print(next(iter(get_tags_way(WAY_KEYS, PBF).items())))
+
+    items = list(get_tags_way(WAY_KEYS, PBF).items())
+    for key, value in items[50:60]:
+        print(key, value)
     
 
