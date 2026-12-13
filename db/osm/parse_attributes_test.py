@@ -1,5 +1,5 @@
 import pytest
-from parse_attributes import parse_length
+from parse_attributes import parse_length, parse_weight
 
 @pytest.mark.parametrize("raw, expected_value, expected_status", [
     # --- ok ---
@@ -56,6 +56,39 @@ from parse_attributes import parse_length
 
 def test_parse_length(raw, expected_value, expected_status):
     value, status = parse_length(raw)
+    assert status == expected_status
+    if expected_value is None:
+        assert value is None
+    else:
+        assert value == pytest.approx(expected_value)
+
+@pytest.mark.parametrize("raw, expected_value, expected_status", [
+    ("7.5", 7.5, "ok"),
+    ("7.5 t", 7.5, "ok"),
+    ("16", 16.0, "ok"),
+    ("3500 kg", 3.5, "ok"),
+    ("7000 lbs", 3.18, "ok"),
+    ("20 st", 18.14, "ok"),
+    ("20 lt", 20.32, "ok"),
+    ("20 cwt", 1.02, "ok"),
+    ("3,5", 3.5, "ok"),
+    ("7.5t", 7.5, "ok"),
+    (" 7.5 ", 7.5, "ok"),
+    ("default", None, "known_word"),
+    ("none", None, "known_word"),
+    ("", None, "unparseable"),
+    ("abc", None, "unparseable"),
+    ("0", None, "unparseable"),
+    ("-3", None, "unparseable"),
+    ("1000", None, "unparseable"),
+    ("3 m", None, "unparseable"),
+    ("7.5 T", None, "unparseable"),
+    ("16 ton", None, "unparseable"),
+    ("3.5;7.5", None, "unparseable"),
+])
+
+def test_parse_weigth(raw, expected_value, expected_status):
+    value, status = parse_weight(raw)
     assert status == expected_status
     if expected_value is None:
         assert value is None

@@ -159,5 +159,9 @@ if __name__ == "__main__":
     print(parse_length("non")[0], parse_length("2.5km")[1])
 
     print(float("000"))
+
+    cases_w = ["3.5", "3.5 t", "3.5t"]
+    for case in cases_w:
+        print(parse_weight(case))
     
 
