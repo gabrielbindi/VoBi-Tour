@@ -15,24 +15,26 @@ enter data by hand.
 2. The address file exists: `db/osm/data/addresses.geojson`.
    It is created by `db/osm/start.sh` (download, import, address extraction).
 3. The `.env` file in the project root has the database settings
-   (`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`).
-4. Python packages, installed in a virtual environment:
+   (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `BBOX`).
+   In the container `POSTGRES_HOST=db` and `POSTGRES_PORT=5432` are set by
+   `docker-compose.yml`, so the values for the host in `.env` are not used.
 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate      # fish: source .venv/bin/activate.fish
-   pip install -r db/seed/requirements.txt
-   ```
+Python and the packages are not needed on the host. They are installed in the `seed`
+image (`db/seed/Dockerfile`, packages from `requirements.txt`).
 
 ## Run
 
-Run it from the `db/seed/` folder, because the path to the address file is relative
-(`../osm/data/addresses.geojson`):
+Normally the seed runs as the last step of `db/osm/setup.sh`. To run it alone
+(from the project root):
 
 ```bash
-cd db/seed
-python generate_seed.py
+docker compose --profile tools build seed     # only after a change to requirements.txt or the Dockerfile
+docker compose run --rm seed python generate_seed.py
 ```
+
+The container works in `/seed` (`./db/seed`) and sees the address file at
+`/osm/data` (`./db/osm/data`, read-only). So the relative path in the script
+(`../osm/data/addresses.geojson`) still works.
 
 ## What is inserted
 

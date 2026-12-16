@@ -39,5 +39,20 @@ services:
       - /etc/passwd:/etc/passwd:ro
     working_dir: /osm
 
+  seed:
+    build: ./db/seed
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    volumes:
+      - ./db/seed:/seed
+      - ./db/osm/data:/osm/data:ro
+    working_dir: /seed
+
 volumes:
   pgdata:

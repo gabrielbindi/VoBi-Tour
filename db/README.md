@@ -212,12 +212,13 @@ idx_<table>_<column>
 
 ## OSM import and fresh setup
 
-The road network comes from OpenStreetMap. The scripts are in `db/osm/` and run in the `osm-tools` container (`osmium`, `osm2pgrouting`, `psql`).
+The road network comes from OpenStreetMap. The scripts are in `db/osm/` and run in the `osm-tools` container (`osmium`, `osm2pgrouting`, `psql`). The seed runs in the `seed` container (Python). Both services have the profile `tools`, so `docker compose up` does not start or build them.
+
+On the host you only need Docker (with Compose v2) and bash. `psql` and Python are not needed on the host.
 
 ### Fresh database (everything from zero)
 
 ```bash
-docker compose up -d --build
 ./db/osm/setup.sh
 ```
 
@@ -225,10 +226,11 @@ docker compose up -d --build
 
 | Step | Script | What it does |
 |------|--------|--------------|
+| 0 | `docker compose --profile tools build` | builds the `osm-tools` and `seed` images (uses the cache if nothing changed) |
 | 1 | `db/migrate.sh` | waits until the database is healthy, applies all migrations |
 | 2 | check | aborts if the database already contains tours (`setup.sh` is only for an empty database, otherwise the seed would create everything twice) |
 | 3 | `db/osm/start.sh` | download (`download.sh`), import + snapping (`import.sh`), address extract (`extract_addresses.sh`) |
-| 4 | `db/seed/generate_seed.py` | test data; every inserted location is snapped by the trigger |
+| 4 | `docker compose run --rm seed python generate_seed.py` | test data in the `seed` container; every inserted location is snapped by the trigger |
 
 The order matters: the seed needs `addresses.geojson` from step 3, and the snapping trigger needs `osm.ways` from step 3.
 
@@ -241,13 +243,15 @@ cd db/osm
 
 Downloads and imports OSM again (`osm2pgrouting --clean` replaces the whole `osm` schema) and then re-snaps **all** locations (`snap_locations.sql`). Existing data (tours, stops, …) is kept.
 
-### After a change to `db/osm/Dockerfile`
+### After a change to a Dockerfile
 
-Docker does not notice a changed Dockerfile if an old image exists. Rebuild once:
+Docker does not notice a changed Dockerfile (`db/osm/Dockerfile`, `db/seed/Dockerfile`) if an old image exists. `setup.sh` rebuilds both images at the start. Without `setup.sh`, rebuild once:
 
 ```bash
-docker compose build osm-tools      # or: docker compose up -d --build
+docker compose --profile tools build
 ```
+
+`docker compose up -d --build` does **not** rebuild them, because of the profile `tools`.
 
 ### Bounding box
 

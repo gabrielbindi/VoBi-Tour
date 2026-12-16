@@ -2,6 +2,7 @@
 set -e
 
 cd "$(dirname "$0")"
+docker compose --profile tools build
 ../migrate.sh
 TOURS=$(docker compose exec -T db sh -c \
   'psql -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM tour"')
@@ -11,4 +12,4 @@ if [ "$TOURS" != "0" ]; then
 fi
 
 ./start.sh
-(cd ../seed && .venv/bin/python generate_seed.py)
+docker compose run --rm seed python generate_seed.py
