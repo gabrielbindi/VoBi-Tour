@@ -1,4 +1,4 @@
-BEGIN
+BEGIN;
 
 TRUNCATE street_attribute;
 
