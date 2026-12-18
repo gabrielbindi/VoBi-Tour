@@ -147,7 +147,7 @@ def parse_lanes(lane: str) -> tuple:
     
     try:
         result = (int(lane), "ok")
-        if result > 0:
+        if result[0] > 0:
             return result
         else:
             return unparseable
@@ -191,5 +191,7 @@ if __name__ == "__main__":
         print(parse_weight(case))
 
     print(parse_access("private"))
+
+    print(parse_lanes("2"))
     
 
