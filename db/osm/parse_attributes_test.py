@@ -118,7 +118,7 @@ def test_parse_lanes(raw, expected_value, expected_status):
     ("hgv", "hgv", "ok"),
     ("motor_vehicle", "motor_vehicle", "ok"),
     ("vehicle", "vehicle", "ok"),
-    ("access", "yes", "ok"),
+    ("access", "access", "ok"),
     ("private", "private", "ok"),
     ("", None, "unparseable"),
     ("Bannana", None, "unparseable"),
