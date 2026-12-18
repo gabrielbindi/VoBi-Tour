@@ -173,6 +173,20 @@ def parse_access(access: str) -> tuple:
 
     return unparseable
 
+def parse_tunnel(tunnel: str) -> tuple:
+    TUNNEL_KEYS = ("tunnel", "yes", "building_passage")
+    unparseable = (None, "unparseable")
+
+    if len(tunnel) == 0:
+        return unparseable
+
+    for key in TUNNEL_KEYS:
+        if key in tunnel:
+            return (tunnel, "ok")
+
+    return unparseable
+
+
 if __name__ == "__main__":
     print(next(iter(get_tags_way(WAY_KEYS, PBF).items())))
 
