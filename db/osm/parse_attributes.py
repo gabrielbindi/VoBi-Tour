@@ -146,7 +146,7 @@ def parse_lanes(lane: str) -> tuple:
         return unparseaple
     
     try:
-        result = (float(lane), "ok")
+        result = (int(lane), "ok")
     except:
         return unparseaple
 
