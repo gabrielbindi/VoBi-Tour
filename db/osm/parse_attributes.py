@@ -147,7 +147,10 @@ def parse_lanes(lane: str) -> tuple:
     
     try:
         result = (int(lane), "ok")
-        return result
+        if result > 0:
+            return result
+        else:
+            return unparseable
     except:
         return unparseable
 
