@@ -173,16 +173,14 @@ def parse_access(access: str) -> tuple:
 
     return unparseable
 
-def parse_tunnel(tunnel: str) -> tuple:
-    TUNNEL_KEYS = ("tunnel", "yes", "building_passage")
+def parse_tunnel(tunnel: str) -> bool:
     unparseable = (None, "unparseable")
 
     if len(tunnel) == 0:
         return unparseable
 
-    for key in TUNNEL_KEYS:
-        if key in tunnel:
-            return (tunnel, "ok")
+    if tunnel == "yes":
+        return true
 
     return unparseable
 
