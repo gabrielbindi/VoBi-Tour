@@ -1,5 +1,5 @@
 import pytest
-from parse_attributes import parse_length, parse_weight, parse_lanes
+from parse_attributes import parse_length, parse_weight, parse_lanes, parse_access
 
 @pytest.mark.parametrize("raw, expected_value, expected_status", [
     # --- ok ---
@@ -107,6 +107,25 @@ def test_parse_weigth(raw, expected_value, expected_status):
 
 def test_parse_lanes(raw, expected_value, expected_status):
     value, status = parse_lanes(raw)
+    assert status == expected_status
+    if expected_value is None:
+        assert value is None
+    else:
+        assert value == pytest.approx(expected_value)
+
+@pytest.mark.parametrize("raw, expected_value, expected_status", [
+    ("private", "private", "ok"),
+    ("hgv", "hgv", "ok"),
+    ("motor_vehicle", "motor_vehicle", "ok"),
+    ("vehicle", "vehicle", "ok"),
+    ("access", "yes", "ok"),
+    ("private", "private", "ok"),
+    ("", None, "unparseable"),
+    ("Bannana", None, "unparseable"),
+])
+
+def test_parse_access(raw, expected_value, expected_status):
+    value, status = parse_access(raw)
     assert status == expected_status
     if expected_value is None:
         assert value is None
