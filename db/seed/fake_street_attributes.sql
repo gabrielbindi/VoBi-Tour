@@ -1,15 +1,15 @@
 BEGIN
 
-TRUNCATE street_atrribute;
+TRUNCATE street_attribute;
 
-INSERT INTO street_atrribute(osm_way_id, from_node_osm_id, to_node_osm_id)
+INSERT INTO street_attribute(osm_way_id, from_node_osm_id, to_node_osm_id)
 SELECT osm_id, source_osm, target_osm
 FROM osm.ways;
 
-UPDATE street_atrribute SET max_height = 3.8 WHERE osm_way_id % 50 = 0;
-UPDATE street_atrribute SET max_width = 2.55 WHERE osm_way_id % 50 = 1;
-UPDATE street_atrribute SET access = 'private' WHERE osm_way_id % 50 = 2;
-UPDATE street_atrribute SET passes_under = true WHERE osm_way_id % 50 = 3;
+UPDATE street_attribute SET max_height = 3.8 WHERE osm_way_id % 50 = 0;
+UPDATE street_attribute SET max_width = 2.55 WHERE osm_way_id % 50 = 1;
+UPDATE street_attribute SET access = 'private' WHERE osm_way_id % 50 = 2;
+UPDATE street_attribute SET passes_under = true WHERE osm_way_id % 50 = 3;
 
 UPDATE street_attribute
 SET max_weight = NULL
