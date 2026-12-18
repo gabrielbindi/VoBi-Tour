@@ -99,13 +99,13 @@ def test_parse_weigth(raw, expected_value, expected_status):
 @pytest.mark.parametrize("raw, expected_value, expected_status", [
     ("1", 1, "ok"),
     ("2", 2, "ok"),
-    ("3", 2, "ok"),
+    ("3", 3, "ok"),
     ("", None, "unparseable"),
     ("lanes", None, "unparseable"),
     ("3m", None, "unparseable"),
 ])
 
-def test_parse_weigth(raw, expected_value, expected_status):
+def test_parse_lanes(raw, expected_value, expected_status):
     value, status = parse_lanes(raw)
     assert status == expected_status
     if expected_value is None:
