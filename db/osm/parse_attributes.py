@@ -152,17 +152,28 @@ def parse_lanes(lane: str) -> tuple:
         return unparseable
 
 def parse_access(access: str) -> tuple:
+    TRUCK_ACCESS_KEYS = ("hgv", "motor_vehicle", "vehicle", "access", "yes", "private")
     unparseable = (None, "unparseable")
+
     if len(access) == 0:
         return unparseable
+
+    for letter in access:
+        if not letter.isalpha():
+            return unparseable
+
+    for key in TRUCK_ACCESS_KEYS:
+        if key in access:
+            return (access, "ok")
+
+    return unparseable
 
 if __name__ == "__main__":
     print(next(iter(get_tags_way(WAY_KEYS, PBF).items())))
 
     items = list(get_tags_way(WAY_KEYS, PBF).items())
-    for key, value in items:
-        if "access" in value:
-            print(key, value)
+    for key, value in items[50:60]:
+        print(key, value)
 
     cases = ["3.5/4", "0'0\"", "400'0\"", "99.995", "0", "0.004 km", "0.004km", "0.00", "3.5", "10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
     for case in cases:
@@ -175,5 +186,7 @@ if __name__ == "__main__":
     cases_w = ["3.5", "3.5 t", "3.5t", "3.5 lt"]
     for case in cases_w:
         print(parse_weight(case))
+
+    print(parse_access("private"))
     
 
