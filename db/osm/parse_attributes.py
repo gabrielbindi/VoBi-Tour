@@ -141,15 +141,15 @@ def parse_weight(weight: str) -> tuple:
     return tuple(result)
 
 def parse_lanes(lane: str) -> tuple:
-    unparseaple = (None, "unparsaple")
+    unparseable = (None, "unparseable")
     if len(lane) == 0:
-        return unparseaple
+        return unparseable
     
     try:
         result = (int(lane), "ok")
         return result
     except:
-        return unparseaple
+        return unparseable
 
 if __name__ == "__main__":
     print(next(iter(get_tags_way(WAY_KEYS, PBF).items())))
