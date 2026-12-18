@@ -141,12 +141,13 @@ def parse_weight(weight: str) -> tuple:
     return tuple(result)
 
 def parse_lanes(lane: str) -> tuple:
-    unparseaple = (None, unparsaple)
+    unparseaple = (None, "unparsaple")
     if len(lane) == 0:
         return unparseaple
     
     try:
         result = (int(lane), "ok")
+        return result
     except:
         return unparseaple
 
