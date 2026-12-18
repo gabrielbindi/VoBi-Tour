@@ -19,9 +19,6 @@ WHERE osm_way_id (SELECT osm_way_id FROM location WHERE is_depot);
 
 UPDATE vehicle SET height = 3.8, width = 2.55, weight = 18;
 DELETE FROM tour_vehicle WHERE id = 1;
-INSERT INTO
-
-
-
+INSERT INTO tour_vehicle(tour_id, vehicle_id) VALUES (1, 1);
 
 COMMIT;
