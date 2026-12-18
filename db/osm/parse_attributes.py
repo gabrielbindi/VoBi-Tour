@@ -162,7 +162,9 @@ def parse_access(access: str) -> tuple:
         return unparseable
 
     for letter in access:
-        if not letter.isalpha() or "_" == letter:
+        if letter == "_":
+            continue
+        elif not letter.isalpha():
             return unparseable
 
     for key in TRUCK_ACCESS_KEYS:
