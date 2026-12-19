@@ -131,3 +131,19 @@ def test_parse_access(raw, expected_value, expected_status):
         assert value is None
     else:
         assert value == pytest.approx(expected_value)
+
+@pytest.mark.parametrize("raw, expected_value, expected_status", [
+    ("tunnel", "tunnel", "ok"),
+    ("yes", "yes", "ok"),
+    ("building_passage", "building_passage", "ok"),
+    ("", None, "unparseable"),
+    ("Bannana", None, "unparseable"),
+])
+
+def test_parse_tunnel(raw, expected_value, expected_status):
+    value, status = parse_tunnel(raw)
+    assert status == expected_status
+    if expected_value is None:
+        assert value is None
+    else:
+        assert value == pytest.approx(expected_value)
