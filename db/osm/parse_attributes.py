@@ -156,16 +156,12 @@ def parse_lanes(lane: str) -> tuple:
 
 def parse_access(access_dict: dict) -> str:
     KEYS = ("hgv", "motor_vehicle", "vehicle", "access")
-    VALUES = (
-    "yes", "permissive", "designated",
-    "destination", "customers", "delivery",
-    "private", "no",
-    "agricultural", "forestry", "permit", "residents", "employees",
-    "service", "emergency", "discouraged", "unknown")
-
+    
     for key in KEYS:
         if key in access_dict:
             return access_dict[key]
+
+    return None
 
 
 def parse_tunnel(tunnel: str) -> bool:
