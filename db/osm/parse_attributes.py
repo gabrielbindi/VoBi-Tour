@@ -154,24 +154,19 @@ def parse_lanes(lane: str) -> tuple:
     except:
         return unparseable
 
-def parse_access(access: str) -> tuple:
-    TRUCK_ACCESS_KEYS = ("hgv", "motor_vehicle", "vehicle", "access", "yes", "private")
-    unparseable = (None, "unparseable")
+def parse_access(access_dict: dict) -> str:
+    KEYS = ("hgv", "motor_vehicle", "vehicle", "access")
+    VALUES = (
+    "yes", "permissive", "designated",
+    "destination", "customers", "delivery",
+    "private", "no",
+    "agricultural", "forestry", "permit", "residents", "employees",
+    "service", "emergency", "discouraged", "unknown")
 
-    if len(access) == 0:
-        return unparseable
+    for key in KEYS:
+        if key in access_dict:
+            return access_dict[key]
 
-    for letter in access:
-        if letter == "_":
-            continue
-        elif not letter.isalpha():
-            return unparseable
-
-    for key in TRUCK_ACCESS_KEYS:
-        if key in access:
-            return (access, "ok")
-
-    return unparseable
 
 def parse_tunnel(tunnel: str) -> bool:
     unparseable = (None, "unparseable")
@@ -186,12 +181,14 @@ def parse_tunnel(tunnel: str) -> bool:
 
 
 if __name__ == "__main__":
+    ACCESS_KEYS = ("hgv", "motor_vehicle", "vehicle", "access")
     print(next(iter(get_tags_way(WAY_KEYS, PBF).items())))
 
     items = list(get_tags_way(WAY_KEYS, PBF).items())
     for key, value in items:
-        if "tunnel" in value or "building_passage" in value:
-            print(key, value)
+        for access in ACCESS_KEYS:
+            if access in value:
+                print(key, value)
 
     cases = ["3.5/4", "0'0\"", "400'0\"", "99.995", "0", "0.004 km", "0.004km", "0.00", "3.5", "10 m", " 10m", "2.5km", "100ft", "3'6\"", "12'6\"", "12'd6\,", "-2", "0", "none"]
     for case in cases:
