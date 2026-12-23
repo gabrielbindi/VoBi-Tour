@@ -97,12 +97,19 @@ def test_parse_weigth(raw, expected_value, expected_status):
         assert value == pytest.approx(expected_value)
 
 @pytest.mark.parametrize("raw, expected_value, expected_status", [
+    # --- ok ---
     ("1", 1, "ok"),
     ("2", 2, "ok"),
-    ("3", 3, "ok"),
+    ("5", 5, "ok"),
+    (" 2 ", 2, "ok"),
+    # --- unparseable ---
     ("", None, "unparseable"),
-    ("lanes", None, "unparseable"),
+    ("0", None, "unparseable"),
+    ("-1", None, "unparseable"),
+    ("1.5", None, "unparseable"),
+    ("2;3", None, "unparseable"),
     ("3m", None, "unparseable"),
+    ("lanes", None, "unparseable"),
 ])
 
 def test_parse_lanes(raw, expected_value, expected_status):
@@ -114,6 +121,7 @@ def test_parse_lanes(raw, expected_value, expected_status):
         assert value == pytest.approx(expected_value)
 
 @pytest.mark.parametrize("raw, expected_value, expected_status", [
+    
     ("private", "private", "ok"),
     ("hgv", "hgv", "ok"),
     ("motor_vehicle", "motor_vehicle", "ok"),
