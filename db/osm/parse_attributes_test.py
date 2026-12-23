@@ -154,3 +154,31 @@ def test_parse_access_keeps_value(key, value):
 ])
 def test_parse_access_hierarchy(tags, expected):
     assert parse_access(tags) == expected
+
+# expected = (is_tunnel, passes_under)
+@pytest.mark.parametrize("tags, expected", [
+    # --- real tunnel: no snapping ---
+    ({"tunnel": "yes"}, (True, True)),
+    ({"tunnel": "avalanche_protector"}, (True, True)),
+    # --- below a building: snapping allowed ---
+    ({"tunnel": "building_passage"}, (False, True)),
+    # --- something else goes through below the road ---
+    ({"tunnel": "culvert"}, (False, False)),
+    ({"tunnel": "flooded"}, (False, False)),
+    ({"tunnel": "no"}, (False, False)),
+    # --- covered ---
+    ({"covered": "yes"}, (False, True)),
+    ({"covered": "arcade"}, (False, True)),
+    ({"covered": "colonnade"}, (False, True)),
+    ({"covered": "no"}, (False, False)),
+    # --- both tags ---
+    ({"tunnel": "yes", "covered": "yes"}, (True, True)),
+    ({"tunnel": "building_passage", "covered": "yes"}, (False, True)),
+    ({"tunnel": "yes", "covered": "no"}, (True, True)),
+    # --- no tunnel tag ---
+    ({}, (False, False)),
+    ({"layer": "-1"}, (False, False)),
+    ({"bridge": "yes", "layer": "1"}, (False, False)),
+])
+def test_parse_tunnel(tags, expected):
+    assert parse_tunnel(tags) == expected
