@@ -120,25 +120,16 @@ def test_parse_lanes(raw, expected_value, expected_status):
     else:
         assert value == pytest.approx(expected_value)
 
-@pytest.mark.parametrize("raw, expected_value, expected_status", [
-    
-    ("private", "private", "ok"),
-    ("hgv", "hgv", "ok"),
-    ("motor_vehicle", "motor_vehicle", "ok"),
-    ("vehicle", "vehicle", "ok"),
-    ("access", "access", "ok"),
-    ("private", "private", "ok"),
-    ("", None, "unparseable"),
-    ("Bannana", None, "unparseable"),
+@pytest.mark.parametrize("value", [
+    "yes", "permissive", "designated",
+    "destination", "customers", "delivery",
+    "private", "no",
+    "agricultural", "forestry", "permit", "residents", "employees",
+    "service", "emergency", "discouraged", "unknown",
 ])
-
-def test_parse_access(raw, expected_value, expected_status):
-    value, status = parse_access(raw)
-    assert status == expected_status
-    if expected_value is None:
-        assert value is None
-    else:
-        assert value == pytest.approx(expected_value)
+@pytest.mark.parametrize("key", ["hgv", "motor_vehicle", "vehicle", "access"])
+def test_parse_access_keeps_value(key, value):
+    assert parse_access({key: value}) == value
 
 @pytest.mark.parametrize("raw, expected_value, expected_status", [
     ("tunnel", "tunnel", "ok"),
