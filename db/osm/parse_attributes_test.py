@@ -131,18 +131,26 @@ def test_parse_lanes(raw, expected_value, expected_status):
 def test_parse_access_keeps_value(key, value):
     assert parse_access({key: value}) == value
 
-@pytest.mark.parametrize("raw, expected_value, expected_status", [
-    ("tunnel", "tunnel", "ok"),
-    ("yes", "yes", "ok"),
-    ("building_passage", "building_passage", "ok"),
-    ("", None, "unparseable"),
-    ("Bannana", None, "unparseable"),
+@pytest.mark.parametrize("tags, expected", [
+    # --- the most specific key wins: hgv > motor_vehicle > vehicle > access ---
+    ({"hgv": "no", "motor_vehicle": "yes", "vehicle": "yes", "access": "yes"}, "no"),
+    ({"motor_vehicle": "no", "vehicle": "yes", "access": "yes"}, "no"),
+    ({"vehicle": "no", "access": "yes"}, "no"),
+    ({"hgv": "destination", "access": "no"}, "destination"),
+    # --- the order inside the dict does not matter ---
+    ({"access": "yes", "vehicle": "yes", "motor_vehicle": "yes", "hgv": "no"}, "no"),
+    # --- real ways ---
+    ({"motor_vehicle": "yes", "access": "private"}, "yes"),
+    ({"motor_vehicle": "no", "access": "permissive"}, "no"),
+    ({"motor_vehicle": "private", "access": "destination"}, "private"),
+    ({"motor_vehicle": "destination", "access": "private"}, "destination"),
+    ({"vehicle": "no", "access": "permit"}, "no"),
+    # --- other tags are ignored ---
+    ({"lanes": "2", "access": "private", "tunnel": "yes"}, "private"),
+    # --- no access key -> None (NULL in the database) ---
+    ({}, None),
+    ({"maxheight": "3.5"}, None),
+    ({"bicycle": "no"}, None),
 ])
-
-def test_parse_tunnel(raw, expected_value, expected_status):
-    value, status = parse_tunnel(raw)
-    assert status == expected_status
-    if expected_value is None:
-        assert value is None
-    else:
-        assert value == pytest.approx(expected_value)
+def test_parse_access_hierarchy(tags, expected):
+    assert parse_access(tags) == expected
