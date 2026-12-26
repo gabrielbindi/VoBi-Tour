@@ -185,8 +185,14 @@ def parse_tunnel(pass_under: dict) -> bool:
                 result.append(True)
                 result.append(True)
                 return tuple(result)
-            else:
-                result.append(False)
+
+        if tunnel == "building_passage":
+            result.append(False)
+            result.append(True)
+            return tuple(result)
+        else:
+            result.append(False)
+
     else:
         result.append(False)
 
@@ -194,8 +200,12 @@ def parse_tunnel(pass_under: dict) -> bool:
         for variant in passes_under:
             if variant == covered:
                 result.append(True)
+        if len(result) < 2:
+            result.append(False)
+
     else:
-        result.append(False)
+        if len(result) < 2:
+            result.append(False)
 
     return tuple(result)
 
@@ -226,5 +236,5 @@ if __name__ == "__main__":
 
     print(parse_lanes("2"))
 
-    parse_tunnel({"tunnel": "yes"})
+    print(parse_tunnel({"tunnel": "building_passage"}))
 
