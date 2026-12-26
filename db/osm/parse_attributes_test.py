@@ -1,5 +1,5 @@
 import pytest
-from parse_attributes import parse_length, parse_weight, parse_lanes, parse_access
+from parse_attributes import parse_length, parse_weight, parse_lanes, parse_access, parse_tunnel
 
 @pytest.mark.parametrize("raw, expected_value, expected_status", [
     # --- ok ---
