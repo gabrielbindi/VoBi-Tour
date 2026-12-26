@@ -154,26 +154,50 @@ def parse_lanes(lane: str) -> tuple:
     except:
         return unparseable
 
-def parse_access(access_dict: dict) -> str:
+def parse_access(access: dict) -> str:
     KEYS = ("hgv", "motor_vehicle", "vehicle", "access")
-    
+
     for key in KEYS:
-        if key in access_dict:
-            return access_dict[key]
+        if key in access:
+            return access[key]
 
     return None
 
 
-def parse_tunnel(tunnel: str) -> bool:
-    unparseable = (None, "unparseable")
+def parse_tunnel(pass_under: dict) -> bool:
+    real_tunnel = ["yes", "avalanche_protector"]
+    passes_under = ["building_passage", "yes", "arcade", "colonnade"]
+    result = []
 
-    if len(tunnel) == 0:
-        return unparseable
+    if "tunnel" in pass_under:
+        tunnel = pass_under.get('tunnel')
+    else:
+        tunnel = None
+    
+    if "covered" in pass_under:
+        covered = pass_under.get('covered')
+    else:
+        covered = None
 
-    if tunnel == "yes":
-        return true
+    if tunnel:
+        for variant in real_tunnel:
+            if tunnel == variant:
+                result.append(True)
+                result.append(True)
+                return tuple(result)
+            else:
+                result.append(False)
+    else:
+        result.append(False)
 
-    return unparseable
+    if covered:
+        for variant in passes_under:
+            if variant == covered:
+                result.append(True)
+    else:
+        result.append(False)
+
+    return tuple(result)
 
 
 if __name__ == "__main__":
@@ -181,7 +205,7 @@ if __name__ == "__main__":
     print(next(iter(get_tags_way(WAY_KEYS, PBF).items())))
 
     items = list(get_tags_way(WAY_KEYS, PBF).items())
-    for key, value in items:
+    for key, value in items[50:60]:
         for access in ACCESS_KEYS:
             if access in value:
                 print(key, value)
@@ -201,5 +225,6 @@ if __name__ == "__main__":
     print(parse_access("private"))
 
     print(parse_lanes("2"))
-    
+
+    parse_tunnel({"tunnel": "yes"})
 
